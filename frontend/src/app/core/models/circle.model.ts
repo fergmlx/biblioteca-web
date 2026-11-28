@@ -1,5 +1,5 @@
 export type Circle = {
-  id: number
+  id: string
   name: string
   topic: string
   day: string
@@ -9,14 +9,14 @@ export type Circle = {
   start: string
   end: string
   description: string
-  bookId: number | null
+  bookId: string | null
   active: boolean
 }
 
 export type Enrollment = {
-  id: number
-  userId: number
-  circleId: number
+  id: string
+  userId: string
+  circleId: string
   date: string
   status: "Pendiente" | "Activa" | "Cancelada"
 }

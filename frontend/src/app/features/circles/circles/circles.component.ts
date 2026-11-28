@@ -18,7 +18,7 @@ export class CirclesComponent {
   circleService = inject(CircleService)
   store = inject(DatabaseStore)
   circles = computed(() => this.circleService.circles().filter((c) => c.active))
-  enrollmentOf(circleId: number) {
+  enrollmentOf(circleId: string) {
     const u = this.auth.user()
     return u
       ? this.store
@@ -26,7 +26,7 @@ export class CirclesComponent {
           .enrollments.find((e) => e.userId === u.id && e.circleId === circleId && e.status !== "Cancelada")
       : undefined
   }
-  bookOf(id: number | null) {
+  bookOf(id: string | null) {
     return this.catalog.books().find((b) => b.id === id)
   }
   pct(a: number, b: number) {

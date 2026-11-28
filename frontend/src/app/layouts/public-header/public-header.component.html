@@ -3,9 +3,9 @@
     <span class="brand-icon"><app-icon name="book" /></span>
     <span>Biblioteca<span class="brand-dot">.</span></span>
   </button>
-  <nav [class]="open() ? 'public-nav is-open' : 'public-nav'">
+  <nav id="navegacion-publica" aria-label="Principal" [class]="open() ? 'public-nav is-open' : 'public-nav'">
     @for (l of links(); track l[0]) {
-      <button type="button" [class]="isActive(l[0]) ? 'active' : ''" (click)="go(l[0])">
+      <button type="button" [class.active]="isActive(l[0])" [attr.aria-current]="isActive(l[0]) ? 'page' : null" (click)="go(l[0])">
         {{ l[1] }}
         @if (l[2]) {
           <span class="nav-badge">{{ l[2] }}</span>
@@ -29,7 +29,7 @@
       <button appBtn variant="ghost" (click)="go('/login')">Iniciar sesión</button>
       <button appBtn (click)="go('/registro')">Crear cuenta</button>
     }
-    <button type="button" class="mobile-menu" (click)="open.set(!open())" aria-label="Abrir menú">
+    <button type="button" class="mobile-menu" (click)="open.set(!open())" [attr.aria-expanded]="open()" aria-controls="navegacion-publica" aria-label="Menú principal">
       <app-icon [name]="open() ? 'x' : 'menu'" />
     </button>
   </div>

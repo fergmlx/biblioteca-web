@@ -23,10 +23,10 @@ export class AuthorsAdminComponent {
   data = computed(() =>
     this.store.db().authors.filter((a) => matches(`${this.catalog.authorName(a)} ${a.country}`, this.search())),
   )
-  countBooks(id: number) {
+  countBooks(id: string) {
     return this.store.db().books.filter((b) => b.authorIds.includes(id)).length
   }
-  async toggle(id: number, active: boolean, name: string) {
+  async toggle(id: string, active: boolean, name: string) {
     const ok = await this.ui.ask({
       title: active ? "Desactivar autor" : "Activar autor",
       message: `${active ? "Se desactivará" : "Se activará"} a ${name}.`,
@@ -34,7 +34,7 @@ export class AuthorsAdminComponent {
       tone: active ? "danger" : "default",
     })
     if (!ok) return
-    this.catalog.toggleAuthor(id)
+    if (!(await this.catalog.toggleAuthor(id)).ok) return
     this.ui.notify(active ? "Autor desactivado" : "Autor activado")
   }
 }

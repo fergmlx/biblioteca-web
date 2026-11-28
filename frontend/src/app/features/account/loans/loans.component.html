@@ -29,7 +29,7 @@
         <tr>
           <td>
             <button type="button" class="table-book link" (click)="ui.navigate('/libros/' + book.id)">
-              <app-book-cover [title]="book.title" [color]="book.color" size="small" />
+              <app-book-cover [image]="book.image" [title]="book.title" [color]="book.color" size="small" />
               <div>
                 <strong>{{ book.title }}</strong
                 ><small>{{ book.author }}</small>

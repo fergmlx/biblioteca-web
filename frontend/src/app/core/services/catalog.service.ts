@@ -1,8 +1,7 @@
 import { Injectable, computed, inject } from "@angular/core"
-import type { Author, Book, BookView, Copy, CopyView, Review } from "../models"
-import { iso } from "../utils/date.utils"
+import type { Author, Book, BookView, Copy, CopyView } from "../models"
 import { AuthService } from "./auth.service"
-import { DatabaseStore, nextId } from "./database.store"
+import { DatabaseStore } from "./database.store"
 
 /** Libros, autores, géneros, ejemplares, reseñas y favoritos. */
 @Injectable({ providedIn: "root" })
@@ -13,8 +12,8 @@ export class CatalogService {
   readonly copies = computed<CopyView[]>(() => {
     const d = this.store.db()
     return d.copies.map((copy) => {
-      const lent = d.loans.some((l) => l.bookId === copy.bookId && l.copy === copy.number && !l.returned)
-      return { ...copy, status: lent ? "Prestado" : copy.condition === "Dañado" ? "Mantenimiento" : "Disponible" }
+      const lent = copy.lent
+      return { ...copy, status: lent ? "Prestado" : !copy.lendable ? "Mantenimiento" : "Disponible" }
     })
   })
 
@@ -51,103 +50,31 @@ export class CatalogService {
     return `${author.name} ${author.last} ${author.maternal}`.trim()
   }
 
-  freeCopies(bookId: number) {
+  freeCopies(bookId: string) {
     return this.copies().filter((c) => c.bookId === bookId && c.status === "Disponible")
   }
 
-  // ---------- Lector ----------
-  toggleFavorite(bookId: number) {
-    const u = this.auth.user()
-    if (!u) return false
-    const current = this.store.db().favorites[u.id] || []
-    const has = current.includes(bookId)
-    this.store.update((d) => ({
-      ...d,
-      favorites: { ...d.favorites, [u.id]: has ? current.filter((id) => id !== bookId) : [...current, bookId] },
-    }))
-    return !has
+  toggleFavorite(bookId: string) {
+    return this.store.send(this.favorites().includes(bookId) ? "DELETE" : "POST", "favoritos", { bookId })
   }
-
-  addReview(bookId: number, rating: number, comment: string) {
-    const u = this.auth.user()
-    if (!u) return
-    this.store.update((d) => ({
-      ...d,
-      reviews: [
-        ...d.reviews.filter((r) => !(r.userId === u.id && r.bookId === bookId)),
-        { id: nextId(d.reviews), userId: u.id, bookId, rating, comment, date: iso() } as Review,
-      ],
-    }))
+  addReview(bookId: string, rating: number, comment: string) {
+    const exists = this.store.db().reviews.some(r => r.userId === this.auth.user()?.id && r.bookId === bookId)
+    return this.store.send(exists ? "PUT" : "POST", "resenas", { bookId, rating, comment })
   }
-
-  deleteReview(id: number) {
-    this.store.update((d) => ({ ...d, reviews: d.reviews.filter((r) => r.id !== id) }))
+  deleteReview(id: string) {
+    const [userId, bookId] = id.split("/")
+    return this.store.send("DELETE", "resenas", { userId, bookId })
   }
-
-  // ---------- Administración ----------
-  saveBook(book: Omit<Book, "id"> & { id?: number }): number {
-    const id = book.id ?? nextId(this.store.db().books)
-    this.store.update((d) => ({
-      ...d,
-      books: book.id ? d.books.map((b) => (b.id === id ? { ...b, ...book, id } : b)) : [...d.books, { ...book, id }],
-    }))
-    return id
+  saveBook(book: Partial<Book>) { return this.store.send(book.id ? "PUT" : "POST", "admin/libros", book) }
+  toggleBook(id: string) {
+    return this.store.send("PUT", "admin/libros/estado", { id, active: !this.books().find(b => b.id === id)?.active })
   }
-
-  toggleBook(id: number) {
-    this.store.update((d) => ({ ...d, books: d.books.map((b) => (b.id === id ? { ...b, active: !b.active } : b)) }))
+  saveAuthor(author: Partial<Author>) { return this.store.send(author.id ? "PUT" : "POST", "admin/autores", author) }
+  toggleAuthor(id: string) {
+    return this.store.send("PUT", "admin/autores/estado", { id, active: !this.store.db().authors.find(a => a.id === id)?.active })
   }
-
-  saveAuthor(author: Omit<Author, "id"> & { id?: number }): number {
-    const id = author.id ?? nextId(this.store.db().authors)
-    this.store.update((d) => ({
-      ...d,
-      authors: author.id
-        ? d.authors.map((a) => (a.id === id ? { ...a, ...author, id } : a))
-        : [...d.authors, { ...author, id }],
-    }))
-    return id
-  }
-
-  toggleAuthor(id: number) {
-    this.store.update((d) => ({ ...d, authors: d.authors.map((a) => (a.id === id ? { ...a, active: !a.active } : a)) }))
-  }
-
-  saveCopy(copy: Omit<Copy, "number"> & { number?: number }) {
-    this.store.update((d) => {
-      if (copy.number)
-        return {
-          ...d,
-          copies: d.copies.map((c) =>
-            c.bookId === copy.bookId && c.number === copy.number ? ({ ...c, ...copy } as Copy) : c,
-          ),
-        }
-      const number = d.copies.filter((c) => c.bookId === copy.bookId).reduce((m, c) => Math.max(m, c.number), 0) + 1
-      return { ...d, copies: [...d.copies, { ...copy, number }] }
-    })
-  }
-
-  removeCopy(bookId: number, number: number) {
-    this.store.update((d) => ({ ...d, copies: d.copies.filter((c) => !(c.bookId === bookId && c.number === number)) }))
-  }
-
-  saveGenre(name: string, id?: number) {
-    this.store.update((d) => {
-      const previous = id ? d.genres.find((g) => g.id === id)?.name : undefined
-      return {
-        ...d,
-        genres: id
-          ? d.genres.map((g) => (g.id === id ? { ...g, name } : g))
-          : [...d.genres, { id: nextId(d.genres), name }],
-        books:
-          previous && previous !== name
-            ? d.books.map((b) => ({ ...b, genres: b.genres.map((g) => (g === previous ? name : g)) }))
-            : d.books,
-      }
-    })
-  }
-
-  deleteGenre(id: number) {
-    this.store.update((d) => ({ ...d, genres: d.genres.filter((g) => g.id !== id) }))
-  }
+  saveCopy(copy: Partial<Copy>) { return this.store.send(copy.number ? "PUT" : "POST", "admin/ejemplares", copy) }
+  removeCopy(bookId: string, number: number) { return this.store.send("DELETE", "admin/ejemplares", { bookId, number }) }
+  saveGenre(name: string, id?: number) { return this.store.send(id ? "PUT" : "POST", "admin/generos", { id, name }) }
+  deleteGenre(id: number) { return this.store.send("DELETE", "admin/generos", { id }) }
 }

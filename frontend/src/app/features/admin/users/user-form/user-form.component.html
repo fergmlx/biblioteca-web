@@ -11,8 +11,7 @@
     <section class="card form-section">
       <div class="form-grid">
         <app-field
-          label="Número de socio"
-          [required]="true"
+          label="Número de socio (automático si está vacío)"
           [value]="f().member"
           (valueChange)="set('member', $event)"
         />

@@ -30,7 +30,7 @@ export class LoanTableComponent {
     "Estado",
     ...(this.compact() ? [] : ["Acciones"]),
   ])
-  bookTitle(id: number) {
+  bookTitle(id: string) {
     return this.store.db().books.find((b) => b.id === id)?.title || "Libro eliminado"
   }
   copyCode(loan: LoanView) {

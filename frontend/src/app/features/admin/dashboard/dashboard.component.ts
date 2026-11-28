@@ -59,7 +59,7 @@ export class DashboardComponent {
     }),
   )
   max = computed(() => Math.max(1, ...this.week().map((d) => d.count)))
-  recent = computed(() => [...this.loanService.loans()].sort((a, b) => b.id - a.id).slice(0, 5))
+  recent = computed(() => [...this.loanService.loans()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5))
   pending = computed<{ path: string; tone: string; icon: IconName; title: string; sub: string }[]>(() => {
     const s = this.s()
     const pl = (n: number, one: string, many: string) => (n === 1 ? one : many)

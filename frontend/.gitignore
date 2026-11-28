@@ -5,3 +5,5 @@
 /coverage/
 /.idea/
 npm-debug.log*
+/.wrangler/
+/.dev.vars

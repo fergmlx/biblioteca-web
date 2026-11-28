@@ -22,12 +22,12 @@ export class MyCirclesComponent {
     this.store
       .db()
       .enrollments.filter((e) => e.userId === this.auth.user()?.id)
-      .sort((a, b) => b.id - a.id),
+      .sort((a, b) => b.date.localeCompare(a.date)),
   )
-  circleOf(id: number) {
+  circleOf(id: string) {
     return this.circleService.circles().find((c) => c.id === id)!
   }
-  async cancel(id: number, name: string) {
+  async cancel(id: string, name: string) {
     if (
       await this.ui.ask({
         title: "Cancelar inscripción",
@@ -36,7 +36,7 @@ export class MyCirclesComponent {
         tone: "danger",
       })
     ) {
-      this.circleService.setEnrollment(id, "Cancelada")
+      if (!(await this.circleService.setEnrollment(id, "Cancelada")).ok) return
       this.ui.notify("Inscripción cancelada")
     }
   }

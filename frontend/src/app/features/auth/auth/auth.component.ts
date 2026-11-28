@@ -35,7 +35,7 @@ export class AuthComponent {
     this.values.update((x) => ({ ...x, [key]: value }))
     this.formError.set("")
   }
-  submit(event: Event) {
+  async submit(event: Event) {
     event.preventDefault()
     const values = this.values()
     const next = this.ui.query().get("next")
@@ -54,14 +54,14 @@ export class AuthComponent {
     this.errors.set(errs)
     if (Object.keys(errs).length) return
     if (this.isLogin()) {
-      const result = this.auth.login(values["email"], values["password"])
+      const result = await this.auth.login(values["email"], values["password"])
       if (!result.ok) return this.formError.set(result.message || "No se pudo iniciar sesión")
       this.ui.notify(result.role === "admin" ? "Bienvenido al panel administrativo" : "Sesión iniciada correctamente")
       if (result.role === "admin") this.ui.navigate(next?.startsWith("/admin") ? next : "/admin")
       else this.ui.navigate(next && !next.startsWith("/admin") ? next : "/perfil")
       return
     }
-    const result = this.auth.register({ ...values, last: `${values["last"].trim()} ${values["maternal"].trim()}` })
+    const result = await this.auth.register(values)
     if (!result.ok) return this.formError.set(result.message || "No se pudo crear la cuenta")
     this.ui.notify("Cuenta creada. Te damos la bienvenida")
     this.ui.navigate(next || "/perfil")

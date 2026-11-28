@@ -1,5 +1,5 @@
 export type Author = {
-  id: number
+  id: string
   name: string
   last: string
   maternal: string
@@ -7,5 +7,6 @@ export type Author = {
   birth: string
   death: string
   bio: string
+  image: string
   active: boolean
 }

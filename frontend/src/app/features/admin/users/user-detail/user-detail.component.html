@@ -15,6 +15,12 @@
       </div>
     </div>
     <div class="actions">
+      <button appBtn variant="secondary" (click)="createLink(account.id)">Generar enlace de recuperación</button>
+      @if (link()) {
+        <label>Enlace privado para el titular (vigente una hora)
+          <input readonly [value]="link()" (focus)="$any($event.target).select()" />
+        </label>
+      }
       <button appBtn variant="secondary" (click)="ui.navigate('/admin/usuarios')">Volver</button>
       <button appBtn variant="secondary" icon="edit" (click)="ui.navigate('/admin/usuarios/' + account.id + '/editar')">
         Editar

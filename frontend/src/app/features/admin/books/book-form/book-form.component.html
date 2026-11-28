@@ -59,12 +59,7 @@
             <p>Imagen y color en el catálogo.</p>
           </div>
         </div>
-        <label class="upload-box" style="height: 110px">
-          <app-icon name="plus" [size]="25" />
-          <strong>{{ coverUrl() ? "Cambiar imagen" : "Subir imagen" }}</strong>
-          <small>PNG o JPG, máximo 5 MB</small>
-          <input type="file" accept="image/*" (change)="pickFile($event)" />
-        </label>
+        <app-field label="URL HTTPS de la imagen (opcional)" [(value)]="coverUrl" />
         <div class="cover-preview">
           @if (coverUrl()) {
             <img [src]="coverUrl()" alt="Vista previa de portada" />

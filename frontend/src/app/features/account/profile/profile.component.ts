@@ -58,15 +58,15 @@ export class ProfileComponent {
         confirmLabel: "Cerrar sesión",
       })
     ) {
-      this.auth.logout()
+      if (!(await this.auth.logout()).ok) return
       this.ui.notify("Sesión cerrada correctamente")
       this.ui.navigate("/")
     }
   }
-  save() {
+  async save() {
     if (!this.name().trim() || !this.last().trim())
       return this.ui.notify("Nombre y apellidos son obligatorios", "error")
-    this.auth.updateProfile({ name: this.name(), last: this.last(), phone: this.phone() })
+    if (!(await this.auth.updateProfile({ name: this.name(), last: this.last(), phone: this.phone() })).ok) return
     this.editing.set(false)
     this.ui.notify("Tus datos fueron actualizados")
   }

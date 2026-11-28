@@ -8,7 +8,7 @@ import { CrumbsComponent } from "@features/admin/shared/components/crumbs/crumbs
 import { LoanTableComponent } from "@features/admin/shared/components/loan-table/loan-table.component"
 import { MiniStatComponent } from "@features/admin/shared/components/mini-stat/mini-stat.component"
 import { Component, computed, inject, input, signal } from "@angular/core"
-import { DatabaseStore, LoanService, UiService } from "@core/services"
+import { AuthService, DatabaseStore, LoanService, UiService } from "@core/services"
 import type { LoanView } from "@core/models"
 import { fmt, initials } from "@core/utils"
 
@@ -18,6 +18,7 @@ import { fmt, initials } from "@core/utils"
   templateUrl: "./user-detail.component.html",
 })
 export class UserDetailComponent {
+  auth = inject(AuthService)
   ui = inject(UiService)
   loanService = inject(LoanService)
   store = inject(DatabaseStore)
@@ -25,12 +26,12 @@ export class UserDetailComponent {
   initials = initials
   fmt = fmt
   tab = signal("loans")
-  account = computed(() => this.store.db().accounts.find((a) => a.id === Number(this.id())))
+  account = computed(() => this.store.db().accounts.find((a) => a.id === this.id()))
   loans = computed(() =>
     this.loanService
       .loans()
       .filter((l) => l.userId === this.account()?.id)
-      .sort((a, b) => b.id - a.id),
+      .sort((a, b) => b.date.localeCompare(a.date)),
   )
   requests = computed(() => this.store.db().requests.filter((r) => r.userId === this.account()?.id))
   enrollments = computed(() => this.store.db().enrollments.filter((e) => e.userId === this.account()?.id))
@@ -44,10 +45,16 @@ export class UserDetailComponent {
     { id: "circles", label: "Círculos", count: this.enrollments().length },
     { id: "reviews", label: "Reseñas", count: this.reviews().length },
   ])
-  bookTitle(id: number) {
+  link = signal("")
+  async createLink(id: string) {
+    this.link.set("")
+    const result = await this.auth.recoveryLink(id)
+    if (result.ok && result.body) this.link.set(location.origin + "/recuperar/restablecer#token=" + result.body.token)
+  }
+  bookTitle(id: string) {
     return this.store.db().books.find((b) => b.id === id)?.title || "Libro eliminado"
   }
-  circleName(id: number) {
+  circleName(id: string) {
     return this.store.db().circles.find((c) => c.id === id)?.name || "Círculo eliminado"
   }
   async giveBack(loan: LoanView) {
@@ -57,7 +64,7 @@ export class UserDetailComponent {
       confirmLabel: "Registrar devolución",
     })
     if (!ok) return
-    this.loanService.returnLoan(loan.id)
+    if (!(await this.loanService.returnLoan(loan.id)).ok) return
     this.ui.notify("Devolución registrada")
   }
 }

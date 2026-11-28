@@ -37,16 +37,16 @@ export class LoansComponent {
       (l) => this.tab() === "Todos" || (this.tab() === "Actuales" ? l.status !== "Devuelto" : l.status === "Devuelto"),
     ),
   )
-  bookOf(id: number) {
+  bookOf(id: string) {
     return this.catalog.books().find((b) => b.id === id)!
   }
   daysLeft(due: string) {
     return Math.round((new Date(due).getTime() - new Date(iso()).getTime()) / 86400000)
   }
-  canRenew(loan: { status: string; due: string; date: string }) {
-    return loan.status === "En curso" && (new Date(loan.due).getTime() - new Date(loan.date).getTime()) / 86400000 <= 14
+  canRenew(loan: { status: string; renewable: boolean }) {
+    return loan.status === "En curso" && loan.renewable
   }
-  async renew(id: number, title: string) {
+  async renew(id: string, title: string) {
     if (
       await this.ui.ask({
         title: "Renovar préstamo",
@@ -54,7 +54,7 @@ export class LoansComponent {
         confirmLabel: "Renovar",
       })
     ) {
-      this.loanService.renewLoan(id)
+      if (!(await this.loanService.renewLoan(id)).ok) return
       this.ui.notify("Préstamo renovado por 7 días")
     }
   }

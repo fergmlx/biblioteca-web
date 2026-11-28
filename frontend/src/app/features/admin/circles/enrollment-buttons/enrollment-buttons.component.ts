@@ -14,13 +14,13 @@ export class EnrollmentButtonsComponent {
   auth = inject(AuthService)
   circleService = inject(CircleService)
   enrollment = input.required<Enrollment>()
-  confirm() {
+  async confirm() {
     const e = this.enrollment()
     const circle = this.circleService.circles().find((c) => c.id === e.circleId)
     // Un inscrito pendiente ya ocupa lugar; solo se bloquea al reactivar una cancelada sin cupo.
     if (e.status === "Cancelada" && (!circle || circle.seatsLeft <= 0))
       return this.ui.notify("El círculo no tiene lugares disponibles", "error")
-    this.circleService.setEnrollment(e.id, "Activa")
+    if (!(await this.circleService.setEnrollment(e.id, "Activa")).ok) return
     this.ui.notify(e.status === "Cancelada" ? "Inscripción reactivada" : "Inscripción confirmada")
   }
   async cancel() {
@@ -32,7 +32,7 @@ export class EnrollmentButtonsComponent {
       tone: "danger",
     })
     if (!ok) return
-    this.circleService.setEnrollment(e.id, "Cancelada")
+    if (!(await this.circleService.setEnrollment(e.id, "Cancelada")).ok) return
     this.ui.notify("Inscripción cancelada")
   }
 }

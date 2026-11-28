@@ -45,7 +45,7 @@
       <h3>Resumen</h3>
       @if (selectedBook(); as b) {
         <div class="selected-book" style="padding: 0; border: 0; box-shadow: none">
-          <app-book-cover [title]="b.title" [color]="b.color" size="small" />
+          <app-book-cover [image]="b.image" [title]="b.title" [color]="b.color" size="small" />
           <div>
             <strong>{{ b.title }}</strong
             ><span>{{ b.author }}</span>

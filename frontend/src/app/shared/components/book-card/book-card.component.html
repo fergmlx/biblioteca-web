@@ -1,6 +1,6 @@
 <article class="book-card">
   <div class="book-card-cover">
-    <app-book-cover [title]="book().title" [color]="book().color" />
+    <app-book-cover [image]="book().image" [title]="book().title" [color]="book().color" />
     <button
       type="button"
       [class]="favorite() ? 'fav-toggle on' : 'fav-toggle'"

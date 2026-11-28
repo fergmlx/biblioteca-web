@@ -11,7 +11,7 @@
       @for (request of items(); track request.id) {
         @let book = bookOf(request.bookId);
         <section class="card request-item">
-          <app-book-cover [title]="book.title" [color]="book.color" size="small" />
+          <app-book-cover [image]="book.image" [title]="book.title" [color]="book.color" size="small" />
           <div class="request-info">
             <app-status [text]="request.status" />
             <h3>{{ book.title }}</h3>

@@ -18,7 +18,7 @@ export class UserFormComponent implements OnInit {
   auth = inject(AuthService)
   store = inject(DatabaseStore)
   id = input<string>()
-  account = computed(() => this.store.db().accounts.find((a) => a.id === Number(this.id())) ?? null)
+  account = computed(() => this.store.db().accounts.find((a) => a.id === this.id()) ?? null)
   missing = computed(() => !!this.id() && !this.account())
   f = signal({ member: "", name: "", last: "", email: "", phone: "", password: "", role: "Usuario", state: "Activo" })
   crumbs = computed(() => {
@@ -42,31 +42,28 @@ export class UserFormComponent implements OnInit {
         role: a.role,
         state: a.active ? "Activo" : "Inactivo",
       })
-    } else {
-      const next = String(this.store.db().accounts.reduce((m, x) => Math.max(m, Number(x.member) || 0), 2023000) + 1)
-      this.f.update((c) => ({ ...c, member: next }))
     }
   }
   set(key: string, value: string) {
     this.f.update((c) => ({ ...c, [key]: value }))
   }
-  submit(event: Event) {
+  async submit(event: Event) {
     event.preventDefault()
     const f = this.f(),
       account = this.account()
-    if (!f.member.trim() || !f.name.trim() || !f.last.trim() || !f.email.trim())
+    if (!f.name.trim() || !f.last.trim() || !f.email.trim())
       return this.ui.notify("Completa los campos obligatorios", "error")
     if (!account && !f.password) return this.ui.notify("La contraseña es obligatoria al crear", "error")
     if (account && account.id === this.auth.user()?.id && f.state === "Inactivo")
       return this.ui.notify("No puedes desactivar tu propia cuenta", "error")
-    const result = this.auth.saveAccount({
+    const result = await this.auth.saveAccount({
       id: account?.id,
       member: f.member.trim(),
       name: f.name.trim(),
       last: f.last.trim(),
       email: f.email.trim(),
       phone: f.phone.trim(),
-      password: f.password || account?.password || "",
+      password: f.password,
       role: f.role as Account["role"],
       active: f.state === "Activo",
     })

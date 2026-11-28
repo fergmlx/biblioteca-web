@@ -53,7 +53,7 @@ export class CatalogComponent {
       return (
         text.includes(q) &&
         (genre === "Todos" || b.genres.includes(genre)) &&
-        (author === "Todos" || b.authorIds.includes(Number(author))) &&
+        (author === "Todos" || b.authorIds.includes(author)) &&
         (language === "Todos" || b.language === language) &&
         byEra &&
         (availability === "Todos" || (availability === "Disponibles" ? b.available : !b.available))

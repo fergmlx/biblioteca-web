@@ -31,7 +31,7 @@ export class BooksAdminComponent {
           (this.state() === "Todos" || (this.state() === "Activos" ? b.active : !b.active)),
       ),
   )
-  async toggle(id: number, active: boolean, title: string) {
+  async toggle(id: string, active: boolean, title: string) {
     const ok = await this.ui.ask({
       title: active ? "Desactivar libro" : "Activar libro",
       message: active
@@ -41,7 +41,7 @@ export class BooksAdminComponent {
       tone: active ? "danger" : "default",
     })
     if (!ok) return
-    this.catalog.toggleBook(id)
+    if (!(await this.catalog.toggleBook(id)).ok) return
     this.ui.notify(active ? "Libro desactivado" : "Libro activado")
   }
 }

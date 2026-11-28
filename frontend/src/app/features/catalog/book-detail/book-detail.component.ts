@@ -30,7 +30,7 @@ export class BookDetailComponent {
   rating = signal(0)
   comment = signal("")
 
-  book = computed(() => this.catalog.books().find((b) => b.id === Number(this.id())))
+  book = computed(() => this.catalog.books().find((b) => b.id === this.id()))
   myReview = computed(() => {
     const u = this.auth.user(),
       b = this.book()
@@ -39,7 +39,7 @@ export class BookDetailComponent {
   bookAuthors = computed(() => this.store.db().authors.filter((a) => this.book()?.authorIds.includes(a.id)))
   copies = computed(() => this.catalog.copies().filter((c) => c.bookId === this.book()?.id))
   reviews = computed(() => this.store.db().reviews.filter((r) => r.bookId === this.book()?.id))
-  favorite = computed(() => this.catalog.favorites().includes(this.book()?.id ?? -1))
+  favorite = computed(() => this.catalog.favorites().includes(this.book()?.id ?? ""))
   pending = computed(() => {
     const u = this.auth.user()
     return u
@@ -75,31 +75,33 @@ export class BookDetailComponent {
       .join("")
       .slice(0, 2)
   }
-  toggleFavorite() {
+  async toggleFavorite() {
     if (!this.auth.gate(this.ui.path())) return
-    const added = this.catalog.toggleFavorite(this.book()!.id)
+    if (!(await this.catalog.toggleFavorite(this.book()!.id)).ok) return
+    const added = this.catalog.favorites().includes(this.book()!.id)
     this.ui.notify(added ? "Libro añadido a favoritos" : "Eliminado de favoritos")
   }
   startLoan() {
     if (this.auth.gate(this.ui.path())) this.askLoan.set(true)
   }
-  confirmLoan() {
-    const result = this.loanService.requestLoan(this.book()!.id)
+  async confirmLoan() {
+    const result = await this.loanService.requestLoan(this.book()!.id)
     this.askLoan.set(false)
     if (!result.ok) return this.ui.notify(result.message || "No se pudo solicitar", "error")
     this.ui.notify("Solicitud enviada. La biblioteca te responderá pronto")
     this.ui.navigate("/solicitudes")
   }
-  saveReview() {
+  async saveReview() {
     if (!this.auth.gate(this.ui.path())) return
     if (!this.rating()) return this.ui.notify("Elige una calificación de 1 a 5 estrellas", "error")
-    this.catalog.addReview(this.book()!.id, this.rating(), this.comment())
-    this.ui.notify(this.myReview() ? "Reseña actualizada" : "Gracias por tu reseña")
+    const editing = !!this.myReview()
+    if (!(await this.catalog.addReview(this.book()!.id, this.rating(), this.comment())).ok) return
+    this.ui.notify(editing ? "Reseña actualizada" : "Gracias por tu reseña")
   }
   async removeReview() {
     const review = this.myReview()
     if (review && (await this.ui.ask({ title: "¿Eliminar tu reseña?", confirmLabel: "Eliminar", tone: "danger" }))) {
-      this.catalog.deleteReview(review.id)
+      if (!(await this.catalog.deleteReview(review.id)).ok) return
       this.rating.set(0)
       this.comment.set("")
       this.ui.notify("Reseña eliminada")

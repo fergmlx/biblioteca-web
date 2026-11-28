@@ -41,7 +41,7 @@ export class LoanFormComponent implements OnInit {
       label: `${b.title} (${b.copiesFree} libre${b.copiesFree === 1 ? "" : "s"})`,
     })),
   )
-  free = computed(() => (this.bookId() ? this.catalog.freeCopies(Number(this.bookId())) : []))
+  free = computed(() => (this.bookId() ? this.catalog.freeCopies(this.bookId()) : []))
   copy = computed(() => {
     const free = this.free()
     return free.some((c) => String(c.number) === this.copyChoice())
@@ -59,19 +59,19 @@ export class LoanFormComponent implements OnInit {
   due = computed(() => iso(Number(this.days())))
 
   ngOnInit() {
-    const queryUser = Number(this.ui.query().get("usuario"))
+    const queryUser = this.ui.query().get("usuario")
     const el = this.eligible()
     this.userId.set(String(el.find((a) => a.id === queryUser)?.id ?? el[0]?.id ?? ""))
     const books = this.activeBooks()
     this.bookId.set(String((books.find((b) => b.copiesFree > 0) || books[0])?.id ?? ""))
   }
-  submit(event: Event) {
+  async submit(event: Event) {
     event.preventDefault()
     if (!this.userId() || !this.bookId() || !this.copy())
       return this.ui.notify("Selecciona usuario, libro y un ejemplar disponible", "error")
-    const result = this.loanService.registerLoan(
-      Number(this.userId()),
-      Number(this.bookId()),
+    const result = await this.loanService.registerLoan(
+      this.userId(),
+      this.bookId(),
       Number(this.copy()),
       Number(this.days()),
     )

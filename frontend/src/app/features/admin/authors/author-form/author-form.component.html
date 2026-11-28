@@ -54,14 +54,7 @@
             <p>Fotografía del autor.</p>
           </div>
         </div>
-        <label class="upload-box">
-          @if (image()) {
-            <img [src]="image()" alt="Vista previa" style="max-height: 140px; border-radius: 8px" />
-          } @else {
-            <app-icon name="plus" [size]="25" /><strong>Subir imagen</strong><small>PNG o JPG, máximo 5 MB</small>
-          }
-          <input type="file" accept="image/*" (change)="pickFile($event)" />
-        </label>
+        <app-field label="URL HTTPS de la imagen (opcional)" [(value)]="image" />
       </section>
     </div>
     <div class="form-footer">

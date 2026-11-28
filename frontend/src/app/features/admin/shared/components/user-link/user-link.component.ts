@@ -9,5 +9,5 @@ import { AuthService, UiService } from "@core/services"
 export class UserLinkComponent {
   ui = inject(UiService)
   auth = inject(AuthService)
-  id = input.required<number>()
+  id = input.required<string>()
 }

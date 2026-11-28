@@ -31,7 +31,7 @@ export class RequestsAdminComponent {
   created = signal("")
   copy = signal("")
   notes = signal("")
-  all = computed(() => [...this.store.db().requests].sort((a, b) => b.id - a.id))
+  all = computed(() => [...this.store.db().requests].sort((a, b) => b.date.localeCompare(a.date)))
   rows = computed(() => (this.tab() === "Todas" ? this.all() : this.all().filter((r) => r.status === this.tab())))
   tabs = computed(() => {
     const c = (s: string) => this.all().filter((r) => r.status === s).length
@@ -46,10 +46,10 @@ export class RequestsAdminComponent {
   copyOptions = computed(() =>
     this.freeCopies().map((c) => ({ value: String(c.number), label: `${c.code} · ${c.location}` })),
   )
-  bookTitle(id: number) {
+  bookTitle(id: string) {
     return this.store.db().books.find((b) => b.id === id)?.title || "Libro eliminado"
   }
-  free(bookId: number) {
+  free(bookId: string) {
     return this.catalog.freeCopies(bookId).length
   }
   openModal(request: LoanRequest, approve: boolean) {
@@ -58,11 +58,11 @@ export class RequestsAdminComponent {
     this.copy.set(free[0] ? String(free[0].number) : "")
     this.modal.set({ request, approve })
   }
-  submit() {
+  async submit() {
     const { request, approve } = this.modal()!
     if (approve) {
       if (!this.copy()) return this.ui.notify("Selecciona un ejemplar", "error")
-      const result = this.loanService.resolveRequest(request.id, true, this.notes(), Number(this.copy()))
+      const result = await this.loanService.resolveRequest(request.id, true, this.notes(), Number(this.copy()))
       if (!result.ok) return this.ui.notify(result.message || "No se pudo aprobar", "error")
       this.ui.notify("Préstamo creado")
       this.created.set(
@@ -70,7 +70,7 @@ export class RequestsAdminComponent {
       )
     } else {
       if (!this.notes().trim()) return this.ui.notify("Indica el motivo del rechazo", "error")
-      this.loanService.resolveRequest(request.id, false, this.notes().trim())
+      if (!(await this.loanService.resolveRequest(request.id, false, this.notes().trim())).ok) return
       this.ui.notify("Solicitud rechazada")
       this.created.set("")
     }

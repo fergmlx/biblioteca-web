@@ -1,7 +1,7 @@
 export type LoanRequest = {
-  id: number
-  userId: number
-  bookId: number
+  id: string
+  userId: string
+  bookId: string
   date: string
   status: "Pendiente" | "Aprobada" | "Rechazada" | "Cancelada"
   answered: string
@@ -9,12 +9,13 @@ export type LoanRequest = {
 }
 
 export type Loan = {
-  id: number
-  userId: number
-  bookId: number
+  id: string
+  userId: string
+  bookId: string
   copy: number
   date: string
+  renewable: boolean
   due: string
   returned: string
-  requestId: number | null
+  requestId: string | null
 }

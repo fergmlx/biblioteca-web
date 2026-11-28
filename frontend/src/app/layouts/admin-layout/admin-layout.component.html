@@ -9,7 +9,7 @@
         <div>
           <div class="nav-group">{{ g.group }}</div>
           @for (item of g.items; track item[2]) {
-            <button type="button" [class]="isActive(item[2]) ? 'active' : ''" (click)="go(item[2])">
+            <button type="button" [class.active]="isActive(item[2])" [attr.aria-current]="isActive(item[2]) ? 'page' : null" (click)="go(item[2])">
               <app-icon [name]="item[0]" />
               <span>{{ item[1] }}</span>
               @if (item[3] && badges()[item[3]] > 0) {

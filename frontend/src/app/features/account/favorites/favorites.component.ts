@@ -15,7 +15,7 @@ export class FavoritesComponent {
   ui = inject(UiService)
   catalog = inject(CatalogService)
   items = computed(() => this.catalog.books().filter((b) => this.catalog.favorites().includes(b.id)))
-  async remove(id: number, title: string) {
+  async remove(id: string, title: string) {
     if (
       await this.ui.ask({
         title: "Quitar de favoritos",
@@ -24,7 +24,7 @@ export class FavoritesComponent {
         tone: "danger",
       })
     ) {
-      this.catalog.toggleFavorite(id)
+      if (!(await this.catalog.toggleFavorite(id)).ok) return
       this.ui.notify("Libro eliminado de favoritos")
     }
   }

@@ -10,7 +10,7 @@
     <div class="favorite-list">
       @for (book of items(); track book.id) {
         <section class="card favorite-item">
-          <app-book-cover [title]="book.title" [color]="book.color" />
+          <app-book-cover [image]="book.image" [title]="book.title" [color]="book.color" />
           <div>
             <app-status [text]="book.available ? 'Disponible' : 'En préstamo'" />
             <h3>{{ book.title }}</h3>

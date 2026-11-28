@@ -18,9 +18,10 @@ export class BookCardComponent {
   catalog = inject(CatalogService)
   book = input.required<BookView>()
   favorite = () => this.catalog.favorites().includes(this.book().id)
-  toggle() {
+  async toggle() {
     if (!this.auth.gate(`/libros/${this.book().id}`)) return
-    const added = this.catalog.toggleFavorite(this.book().id)
+    if (!(await this.catalog.toggleFavorite(this.book().id)).ok) return
+    const added = this.catalog.favorites().includes(this.book().id)
     this.ui.notify(added ? "Libro añadido a favoritos" : "Eliminado de favoritos")
   }
 }

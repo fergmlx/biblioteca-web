@@ -32,7 +32,7 @@ export class UsersAdminComponent {
           (this.role() === "Todos los roles" || a.role === this.role()),
       ),
   )
-  activeLoans(id: number) {
+  activeLoans(id: string) {
     return this.loanService.loans().filter((l) => l.userId === id && !l.returned).length
   }
   async toggle(account: Account) {
@@ -47,7 +47,7 @@ export class UsersAdminComponent {
       tone: account.active ? "danger" : "default",
     })
     if (!ok) return
-    this.auth.toggleAccount(account.id)
+    if (!(await this.auth.toggleAccount(account.id)).ok) return
     this.ui.notify(account.active ? "Cuenta desactivada" : "Cuenta activada")
   }
 }

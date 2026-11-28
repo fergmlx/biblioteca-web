@@ -16,8 +16,8 @@ export class AuthorComponent {
   store = inject(DatabaseStore)
   id = input<string>()
   initials = initials
-  author = computed(() => this.store.db().authors.find((a) => a.id === Number(this.id())))
-  works = computed(() => this.catalog.books().filter((b) => b.active && b.authorIds.includes(this.author()?.id ?? -1)))
+  author = computed(() => this.store.db().authors.find((a) => a.id === this.id()))
+  works = computed(() => this.catalog.books().filter((b) => b.active && b.authorIds.includes(this.author()?.id ?? "")))
   year(d: string) {
     return d ? d.slice(0, 4) : ""
   }

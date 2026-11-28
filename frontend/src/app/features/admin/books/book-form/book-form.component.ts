@@ -29,7 +29,7 @@ export class BookFormComponent implements OnInit {
   id = input<string>()
   languages = languages
   colors = coverColors
-  book = computed(() => this.store.db().books.find((b) => b.id === Number(this.id())) ?? null)
+  book = computed(() => this.store.db().books.find((b) => b.id === this.id()) ?? null)
   missing = computed(() => !!this.id() && !this.book())
   f = signal({
     isbn: "",
@@ -69,6 +69,7 @@ export class BookFormComponent implements OnInit {
       description: b.description,
       color: b.color,
     })
+    this.coverUrl.set(b.image)
     this.authorIds.set(b.authorIds.length ? b.authorIds.map(String) : [""])
     this.genres.set(b.genres.length ? b.genres : [""])
   }
@@ -81,21 +82,18 @@ export class BookFormComponent implements OnInit {
   remove(list: { set(v: string[]): void; (): string[] }, index: number) {
     list.set(list().filter((_, i) => i !== index))
   }
-  pickFile(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0]
-    if (file) this.coverUrl.set(URL.createObjectURL(file))
-  }
-  submit(event: Event) {
+  async submit(event: Event) {
     event.preventDefault()
     const f = this.f(),
       book = this.book()
-    const chosenAuthors = [...new Set(this.authorIds().filter(Boolean).map(Number))]
+    const chosenAuthors = [...new Set(this.authorIds().filter(Boolean))]
     const chosenGenres = [...new Set(this.genres().filter(Boolean))]
     if (!f.isbn.trim() || !f.title.trim() || !f.publisher.trim() || !f.year || !f.description.trim())
       return this.ui.notify("Completa los campos obligatorios", "error")
     if (!chosenAuthors.length) return this.ui.notify("Selecciona al menos un autor", "error")
-    this.catalog.saveBook({
+    if (!(await this.catalog.saveBook({
       id: book?.id,
+      image: this.coverUrl().trim(),
       isbn: f.isbn.trim(),
       title: f.title.trim(),
       publisher: f.publisher.trim(),
@@ -106,7 +104,7 @@ export class BookFormComponent implements OnInit {
       authorIds: chosenAuthors,
       genres: chosenGenres,
       active: book?.active ?? true,
-    })
+    })).ok) return
     this.ui.notify(book ? "Libro actualizado correctamente" : "Libro creado correctamente")
     this.ui.navigate("/admin/libros")
   }

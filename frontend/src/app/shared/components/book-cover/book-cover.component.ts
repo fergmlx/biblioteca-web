@@ -6,6 +6,7 @@ import { Component, input } from "@angular/core"
   templateUrl: "./book-cover.component.html",
 })
 export class BookCoverComponent {
+  image = input<string>()
   title = input.required<string>()
   color = input.required<string>()
   size = input<"small" | "medium" | "large">("medium")

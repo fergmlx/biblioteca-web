@@ -19,10 +19,10 @@ export class AdminProfileComponent {
   name = signal(this.auth.user()?.name ?? "")
   last = signal(this.auth.user()?.last ?? "")
   phone = signal(this.auth.user()?.phone ?? "")
-  save() {
+  async save() {
     if (!this.name().trim() || !this.last().trim())
       return this.ui.notify("Nombre y apellidos son obligatorios", "error")
-    this.auth.updateProfile({ name: this.name(), last: this.last(), phone: this.phone() })
+    if (!(await this.auth.updateProfile({ name: this.name(), last: this.last(), phone: this.phone() })).ok) return
     this.editing.set(false)
     this.ui.notify("Tus datos fueron actualizados")
   }
@@ -34,7 +34,7 @@ export class AdminProfileComponent {
         confirmLabel: "Cerrar sesión",
       })
     ) {
-      this.auth.logout()
+      if (!(await this.auth.logout()).ok) return
       this.ui.navigate("/")
       this.ui.notify("Sesión administrativa cerrada")
     }

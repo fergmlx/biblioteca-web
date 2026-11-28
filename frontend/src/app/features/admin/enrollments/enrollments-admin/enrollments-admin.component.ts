@@ -27,7 +27,7 @@ export class EnrollmentsAdminComponent {
   search = signal("")
   state = signal("Todos los estados")
   all = computed(() => this.store.db().enrollments)
-  circleName(id: number) {
+  circleName(id: string) {
     return this.store.db().circles.find((c) => c.id === id)?.name || "Círculo eliminado"
   }
   rows = computed(() =>
