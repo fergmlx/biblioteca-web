@@ -56,7 +56,7 @@ final class PortalLectura {
             """, admin));
         data.put("reviews", db.list("""
             SELECT concat(id_usuario,'/',id_libro) id, id_usuario "userId", id_libro "bookId",
-                   calificacion rating, coalesce(comentario,'') comment, fecha::date AS "date", concat_ws(' ',nombres,apellido_paterno) reviewer
+                   calificacion rating, coalesce(comentario,'') comment, fecha::date AS "date", concat_ws(' ',nombres,apellido_paterno,apellido_materno) reviewer
             FROM resena JOIN usuario USING(id_usuario) ORDER BY fecha DESC
             """));
         data.put("circles", db.list("""

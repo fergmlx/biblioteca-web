@@ -12,6 +12,12 @@
         }
       </button>
     }
+    @if (!auth.user()) {
+      <button type="button" class="mobile-account" (click)="go('/login')">Iniciar sesión</button>
+      <button type="button" class="mobile-account" (click)="go('/registro')">Crear cuenta</button>
+    } @else if (auth.role() === "admin") {
+      <button type="button" class="mobile-account" (click)="go('/admin')">Panel administrativo</button>
+    }
   </nav>
   <div class="header-actions">
     @if (auth.user(); as mine) {
@@ -21,7 +27,7 @@
       <button type="button" class="avatar-button" (click)="go('/perfil')">
         <span>{{ initials(mine.name, mine.last) }}</span>
         <div>
-          <strong>{{ mine.name }} {{ mine.last }}</strong
+          <strong>{{ mine.name }} {{ mine.last }} {{ mine.maternal }}</strong
           ><small>Mi perfil</small>
         </div>
       </button>

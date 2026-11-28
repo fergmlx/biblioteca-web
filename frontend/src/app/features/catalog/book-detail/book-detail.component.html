@@ -10,7 +10,7 @@
         >
       </section>
       <div class="detail-content">
-        <app-status [text]="book.available ? 'Disponible' : 'En préstamo'" />
+        <app-status [text]="book.available ? 'Disponible' : 'Sin ejemplares disponibles'" />
         <h1>{{ book.title }}</h1>
         <p class="detail-author">{{ book.author }}</p>
         @if (book.reviewCount > 0) {

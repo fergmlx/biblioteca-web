@@ -28,7 +28,7 @@ export class UsersAdminComponent {
       .db()
       .accounts.filter(
         (a) =>
-          matches(`${a.name} ${a.last} ${a.email} ${a.member}`, this.search()) &&
+          matches(`${a.name} ${a.last} ${a.maternal} ${a.email} ${a.member}`, this.search()) &&
           (this.role() === "Todos los roles" || a.role === this.role()),
       ),
   )
@@ -41,8 +41,8 @@ export class UsersAdminComponent {
     const ok = await this.ui.ask({
       title: account.active ? "Desactivar cuenta" : "Activar cuenta",
       message: account.active
-        ? `${account.name} ${account.last} ya no podrá iniciar sesión.`
-        : `${account.name} ${account.last} podrá volver a iniciar sesión.`,
+        ? `${account.name} ${account.last} ${account.maternal} ya no podrá iniciar sesión.`
+        : `${account.name} ${account.last} ${account.maternal} podrá volver a iniciar sesión.`,
       confirmLabel: account.active ? "Desactivar" : "Activar",
       tone: account.active ? "danger" : "default",
     })

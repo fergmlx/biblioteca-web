@@ -59,10 +59,10 @@
             <p>Imagen y color en el catálogo.</p>
           </div>
         </div>
-        <app-field label="URL HTTPS de la imagen (opcional)" [(value)]="coverUrl" />
+        <app-field label="Imagen (URL HTTPS o ruta images/, opcional)" [(value)]="coverUrl" />
         <div class="cover-preview">
-          @if (coverUrl()) {
-            <img [src]="coverUrl()" alt="Vista previa de portada" />
+          @if (coverUrl() && coverUrl() !== failedImage()) {
+            <img (error)="failedImage.set(coverUrl())" [src]="coverUrl()" alt="Vista previa de portada" />
           } @else {
             <app-book-cover [title]="f().title || 'Título del libro'" [color]="f().color" size="medium" />
           }

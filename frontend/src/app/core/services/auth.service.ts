@@ -12,7 +12,7 @@ export class AuthService {
 
   userName(id: string) {
     const a = this.store.db().accounts.find(x => x.id === id)
-    return a ? `${a.name} ${a.last}` : "Lector"
+    return a ? `${a.name} ${a.last} ${a.maternal}` : "Lector"
   }
   gate(next: string) {
     if (this.user()) return true

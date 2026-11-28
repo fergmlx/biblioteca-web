@@ -3,7 +3,7 @@
   <section class="card user-hero">
     <div class="avatar">{{ initials(account.name, account.last) }}</div>
     <div class="info">
-      <h2>{{ account.name }} {{ account.last }}</h2>
+      <h2>{{ account.name }} {{ account.last }} {{ account.maternal }}</h2>
       <div class="row-buttons">
         <app-status [text]="account.role" /><app-status [text]="account.active ? 'Activo' : 'Inactivo'" />
       </div>

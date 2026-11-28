@@ -1,5 +1,5 @@
 import { DatabaseStore } from "@core/services/database.store"
-import { Component, HostListener, computed, inject, input, output } from "@angular/core"
+import { Component, ElementRef, HostListener, computed, inject, input, output } from "@angular/core"
 import { IconComponent } from "@shared/components/icon/icon.component"
 
 @Component({
@@ -9,6 +9,7 @@ import { IconComponent } from "@shared/components/icon/icon.component"
   templateUrl: "./modal.component.html",
 })
 export class ModalComponent {
+  private element = inject(ElementRef<HTMLElement>)
   private store = inject(DatabaseStore)
   private previous = this.store.lastWrite()
   error = computed(() => {
@@ -21,6 +22,8 @@ export class ModalComponent {
   closed = output<void>()
   @HostListener("window:keydown", ["$event"])
   onKey(event: KeyboardEvent) {
-    if (event.key === "Escape") this.closed.emit()
+    if (event.key !== "Escape") return
+    const dialogs = document.querySelectorAll("[role=dialog]")
+    if (dialogs[dialogs.length - 1] === this.element.nativeElement.querySelector("[role=dialog]")) this.closed.emit()
   }
 }

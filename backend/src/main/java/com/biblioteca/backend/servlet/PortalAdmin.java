@@ -107,9 +107,10 @@ final class PortalAdmin {
             boolean valid;
             try {
                 java.net.URI uri = java.net.URI.create(url);
-                valid = "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost()!=null && uri.getUserInfo()==null;
+                valid = ("https".equalsIgnoreCase(uri.getScheme()) && uri.getHost()!=null && uri.getUserInfo()==null)
+                    || url.matches("/?images/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+[.](?i:jpg|jpeg|png|webp|avif|gif)");
             } catch (IllegalArgumentException e) { valid=false; }
-            require(valid && url.length()<=300,400,"Usa una URL HTTPS de imagen de hasta 300 caracteres.");
+            require(valid && url.length()<=300,400,"Usa una URL HTTPS o una ruta images/ de hasta 300 caracteres.");
         }
         return url;
     }
@@ -144,12 +145,12 @@ final class PortalAdmin {
         require(!admin.equals(id) || (active && role.equals("Administrador")),409,"Conserva el acceso de tu propia cuenta administradora.");
         String password=opt(d,"password");
         if (create) db.update("""
-            INSERT INTO usuario(nombres,apellido_paterno,correo,telefono,id_rol,membresia_activa,contrasena_hash,numero_socio)
-            VALUES(?,?,?,?,?,?,?,?)
-            """,text(d,"name"),text(d,"last"),text(d,"email"),opt(d,"phone"),roleId,active,passwordHash(text(d,"password")),opt(d,"member"));
+            INSERT INTO usuario(nombres,apellido_paterno,apellido_materno,correo,telefono,id_rol,membresia_activa,contrasena_hash,numero_socio)
+            VALUES(?,?,?,?,?,?,?,?,?)
+            """,text(d,"name"),text(d,"last"),opt(d,"maternal"),text(d,"email"),opt(d,"phone"),roleId,active,passwordHash(text(d,"password")),opt(d,"member"));
         else updated(db.update("""
-            UPDATE usuario SET nombres=?,apellido_paterno=?,correo=?,telefono=?,id_rol=?,membresia_activa=?,
+            UPDATE usuario SET nombres=?,apellido_paterno=?,apellido_materno=CASE WHEN ? THEN ? ELSE apellido_materno END,correo=?,telefono=?,id_rol=?,membresia_activa=?,
               contrasena_hash=coalesce(?::text,contrasena_hash),numero_socio=? WHERE id_usuario=?
-            """,text(d,"name"),text(d,"last"),text(d,"email"),opt(d,"phone"),roleId,active,password==null ? null : passwordHash(password),text(d,"member"),id));
+            """,text(d,"name"),text(d,"last"),d.has("maternal"),opt(d,"maternal"),text(d,"email"),opt(d,"phone"),roleId,active,password==null ? null : passwordHash(password),text(d,"member"),id));
     }
 }

@@ -12,8 +12,8 @@ final class PortalLector {
         String book = opt(data,"bookId");
         return switch (route) {
             case "PUT /perfil" -> {
-                updated(db.update("UPDATE usuario SET nombres=?,apellido_paterno=?,telefono=? WHERE id_usuario=?",
-                    text(data,"name"),text(data,"last"),opt(data,"phone"),user));
+                updated(db.update("UPDATE usuario SET nombres=?,apellido_paterno=?,apellido_materno=CASE WHEN ? THEN ? ELSE apellido_materno END,telefono=? WHERE id_usuario=?",
+                    text(data,"name"),text(data,"last"),data.has("maternal"),opt(data,"maternal"),opt(data,"phone"),user));
                 yield Reply.changed();
             }
             case "POST /favoritos" -> {

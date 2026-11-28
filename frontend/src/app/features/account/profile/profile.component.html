@@ -8,7 +8,7 @@
     <div class="profile-grid">
       <section class="card profile-card">
         <div class="profile-avatar">{{ initials(mine.name, mine.last) }}</div>
-        <h2>{{ mine.name }} {{ mine.last }}</h2>
+        <h2>{{ mine.name }} {{ mine.last }} {{ mine.maternal }}</h2>
         <p>{{ mine.email }}</p>
         <app-status [text]="mine.role === 'Administrador' ? 'Administrador' : 'Cuenta activa'" />
         <div class="profile-stats">
@@ -38,7 +38,8 @@
         </div>
         <div class="form-grid">
           <app-field label="Nombre(s)" [(value)]="name" [disabled]="!editing()" />
-          <app-field label="Apellidos" [(value)]="last" [disabled]="!editing()" />
+          <app-field label="Apellido paterno" [(value)]="last" [disabled]="!editing()" />
+          <app-field label="Apellido materno" [(value)]="maternal" [disabled]="!editing()" />
           <app-field label="Correo electrónico" [value]="mine.email" [disabled]="true" />
           <app-field label="Teléfono" [(value)]="phone" [disabled]="!editing()" />
           <app-field label="Matrícula / N.º de socio" [value]="mine.member" [disabled]="true" />

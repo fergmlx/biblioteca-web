@@ -2,7 +2,7 @@
   <div class="page-shell">
     <button type="button" class="back-link" (click)="back()">← Volver</button>
     <section class="card author-hero">
-      @if (author.image) { <img class="author-avatar" [src]="author.image" referrerpolicy="no-referrer" alt="" /> } @else { <span class="author-avatar">{{ initials(author.name, author.last) }}</span> }
+      @if (author.image && author.image !== failedImage()) { <img (error)="failedImage.set(author.image)" class="author-avatar" [src]="author.image" referrerpolicy="no-referrer" alt="" /> } @else { <span class="author-avatar">{{ initials(author.name, author.last) }}</span> }
       <div>
         <span class="eyebrow">Autor</span>
         <h1>{{ catalog.authorName(author) }}</h1>

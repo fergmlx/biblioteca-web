@@ -1,8 +1,6 @@
-<div class="toast-region" aria-live="polite">
-  @for (toast of ui.toasts(); track toast.id) {
-    <div [class]="'toast ' + (toast.type === 'error' ? 'error' : '')">
-      <span><app-icon [name]="toast.type === 'error' ? 'x' : 'check'" [size]="15" /></span>
-      {{ toast.message }}
-    </div>
-  }
-</div>
+@if (ui.toasts()[0]; as notice) {
+  <app-modal [title]="notice.type === 'error' ? 'No se pudo completar la acción' : 'Biblioteca'" (closed)="dismiss()">
+    <p>{{ notice.message }}</p>
+    <button modalFooter type="button" class="btn btn-primary" (click)="dismiss()">Entendido</button>
+  </app-modal>
+}

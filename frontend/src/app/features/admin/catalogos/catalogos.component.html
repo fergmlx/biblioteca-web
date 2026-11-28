@@ -6,7 +6,7 @@
     </select>
   </label>
   @if (catalog().path) { <button appBtn (click)="edit()">Nuevo registro</button> }
-  <ul>
+  <ul class="reference-list">
     @for (row of rows(); track row.id) {
       <li>{{ row.name }} {{ row.code }}
         @if (row.lendable !== undefined) { · {{ row.lendable ? "Permite préstamo" : "Fuera de circulación" }} }
@@ -38,14 +38,14 @@
     <label class="field">Libro <select name="libro" [(ngModel)]="bookId"><option value="">Seleccionar</option>
       @for (b of store.db().books; track b.id) { <option [value]="b.id">{{ b.title }}</option> }</select></label>
     <label class="field">Persona <select name="autor" [(ngModel)]="authorId"><option value="">Seleccionar</option>
-      @for (a of store.db().authors; track a.id) { <option [value]="a.id">{{ a.name }} {{ a.last }}</option> }</select></label>
+      @for (a of store.db().authors; track a.id) { <option [value]="a.id">{{ a.name }} {{ a.last }} {{ a.maternal }}</option> }</select></label>
     <label class="field">Participación <select name="tipo" [(ngModel)]="typeId"><option value="">Seleccionar</option>
       @for (t of store.db().participations; track t.id) {
         @if (t.name !== "AUTOR") { <option [value]="t.id">{{ t.name }}</option> }
       }</select></label>
     <button appBtn type="submit" [disabled]="store.busy() || !bookId || !authorId || !typeId">Agregar crédito</button>
   </form>
-  <ul>@for (c of credits(); track c.bookId + c.authorId + c.typeId) {
+  <ul class="reference-list">@for (c of credits(); track c.bookId + c.authorId + c.typeId) {
     <li>{{ c.book }} · {{ c.author }} · {{ c.type }}
       @if (c.type !== "AUTOR") { <button class="link-btn" (click)="removeCredit(c)">Quitar</button> }
     </li>

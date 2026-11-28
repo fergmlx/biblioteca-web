@@ -33,7 +33,7 @@
       <button type="button" class="admin-user" (click)="ui.navigate('/admin/perfil')">
         <span>{{ auth.user() ? initials(auth.user()!.name, auth.user()!.last) : "AD" }}</span>
         <div>
-          <strong>{{ auth.user() ? auth.user()!.name + " " + auth.user()!.last : "Administrador" }}</strong>
+          <strong>{{ auth.user() ? auth.user()!.name + " " + auth.user()!.last + " " + auth.user()!.maternal : "Administrador" }}</strong>
           <small>{{ auth.user()?.role || "Administrador" }}</small>
         </div>
       </button>

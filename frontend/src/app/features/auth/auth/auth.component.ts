@@ -41,7 +41,7 @@ export class AuthComponent {
     const next = this.ui.query().get("next")
     const required = this.isLogin()
       ? ["email", "password"]
-      : ["name", "last", "maternal", "email", "phone", "password", "confirm"]
+      : ["name", "last", "email", "phone", "password", "confirm"]
     const errs: Record<string, string> = {}
     required.forEach((k) => {
       if (!values[k]?.trim()) errs[k] = "Obligatorio"

@@ -32,7 +32,7 @@ export class LoanFormComponent implements OnInit {
   activeBooks = computed(() => this.catalog.books().filter((b) => b.active))
   userOptions = computed(() =>
     this.eligible().length
-      ? this.eligible().map((a) => ({ value: String(a.id), label: `${a.name} ${a.last} · ${a.member}` }))
+      ? this.eligible().map((a) => ({ value: String(a.id), label: `${a.name} ${a.last} ${a.maternal} · ${a.member}` }))
       : [{ value: "", label: "No hay usuarios activos" }],
   )
   bookOptions = computed(() =>

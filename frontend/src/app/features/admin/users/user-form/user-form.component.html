@@ -23,7 +23,8 @@
           (valueChange)="set('email', $event)"
         />
         <app-field label="Nombres" [required]="true" [value]="f().name" (valueChange)="set('name', $event)" />
-        <app-field label="Apellidos" [required]="true" [value]="f().last" (valueChange)="set('last', $event)" />
+        <app-field label="Apellido paterno" [required]="true" [value]="f().last" (valueChange)="set('last', $event)" />
+        <app-field label="Apellido materno" [value]="f().maternal" (valueChange)="set('maternal', $event)" />
         <app-field label="Teléfono" [value]="f().phone" (valueChange)="set('phone', $event)" />
         <app-field
           [label]="account() ? 'Nueva contraseña (opcional)' : 'Contraseña'"

@@ -42,6 +42,7 @@ export class BookFormComponent implements OnInit {
   })
   authorIds = signal<string[]>([""])
   genres = signal<string[]>([""])
+  failedImage = signal("")
   coverUrl = signal("")
   authorOptions = computed(() => [
     { value: "", label: "Seleccionar autor" },

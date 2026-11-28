@@ -4,7 +4,7 @@
   action="Registrar préstamo"
   (act)="ui.navigate('/admin/prestamos/nuevo')"
 />
-<div class="mini-stats" style="grid-template-columns: repeat(3, 1fr)">
+<div class="mini-stats three-stats">
   <app-mini-stat label="Activos" [value]="activeCount()" />
   <app-mini-stat label="Atrasados" [value]="late()" [danger]="true" />
   <app-mini-stat label="Devueltos" [value]="returnedCount()" />

@@ -663,9 +663,6 @@
   .public-nav {
     gap: 15px;
   }
-  .header-actions .btn-ghost {
-    display: none;
-  }
   .hero {
     grid-template-columns: 1fr 0.55fr;
   }

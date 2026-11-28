@@ -20,12 +20,12 @@ export class UserFormComponent implements OnInit {
   id = input<string>()
   account = computed(() => this.store.db().accounts.find((a) => a.id === this.id()) ?? null)
   missing = computed(() => !!this.id() && !this.account())
-  f = signal({ member: "", name: "", last: "", email: "", phone: "", password: "", role: "Usuario", state: "Activo" })
+  f = signal({ member: "", name: "", last: "", maternal: "", email: "", phone: "", password: "", role: "Usuario", state: "Activo" })
   crumbs = computed(() => {
     const a = this.account()
     return [
       { label: "Usuarios", to: "/admin/usuarios" },
-      ...(a ? [{ label: `${a.name} ${a.last}`, to: `/admin/usuarios/${a.id}` }] : []),
+      ...(a ? [{ label: `${a.name} ${a.last} ${a.maternal}`, to: `/admin/usuarios/${a.id}` }] : []),
       { label: a ? "Editar" : "Nuevo usuario" },
     ]
   })
@@ -36,6 +36,7 @@ export class UserFormComponent implements OnInit {
         member: a.member,
         name: a.name,
         last: a.last,
+        maternal: a.maternal,
         email: a.email,
         phone: a.phone,
         password: "",
@@ -61,6 +62,7 @@ export class UserFormComponent implements OnInit {
       member: f.member.trim(),
       name: f.name.trim(),
       last: f.last.trim(),
+      maternal: f.maternal.trim(),
       email: f.email.trim(),
       phone: f.phone.trim(),
       password: f.password,

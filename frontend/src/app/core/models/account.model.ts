@@ -5,6 +5,7 @@ export type Account = {
   member: string
   name: string
   last: string
+  maternal: string
   email: string
   phone: string
   role: Role

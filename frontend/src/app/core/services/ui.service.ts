@@ -30,7 +30,6 @@ export class UiService {
     if (this.toasts().some(t => t.message === message && t.type === type)) return
     const id = ++this.toastId
     this.toasts.update((c) => [...c, { id, message, type }])
-    window.setTimeout(() => this.toasts.update((c) => c.filter((t) => t.id !== id)), 3400)
   }
 
   ask(options: AskOptions) {
