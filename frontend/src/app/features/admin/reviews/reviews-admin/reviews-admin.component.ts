@@ -28,19 +28,19 @@ export class ReviewsAdminComponent {
     { value: "", label: "Todos los libros" },
     ...this.store.db().books.map((b) => ({ value: String(b.id), label: b.title })),
   ])
-  title(id: number) {
+  title(id: string) {
     return this.store.db().books.find((b) => b.id === id)?.title || "Libro eliminado"
   }
   rows = computed(() =>
     [...this.store.db().reviews]
-      .sort((a, b) => b.id - a.id)
+      .sort((a, b) => b.date.localeCompare(a.date))
       .filter(
         (r) =>
           (!this.bookFilter() || String(r.bookId) === this.bookFilter()) &&
           matches(`${this.title(r.bookId)} ${this.auth.userName(r.userId)} ${r.comment}`, this.search()),
       ),
   )
-  async remove(id: number) {
+  async remove(id: string) {
     const ok = await this.ui.ask({
       title: "Eliminar reseña",
       message: "La reseña dejará de mostrarse en el sitio y afectará la calificación del libro.",
@@ -48,7 +48,7 @@ export class ReviewsAdminComponent {
       tone: "danger",
     })
     if (!ok) return
-    this.catalog.deleteReview(id)
+    if (!(await this.catalog.deleteReview(id)).ok) return
     this.ui.notify("Reseña eliminada")
   }
 }

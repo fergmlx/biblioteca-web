@@ -23,12 +23,12 @@ export class LoansAdminComponent {
   states = ["Todos los estados", "En curso", "Atrasado", "Devuelto"]
   search = signal("")
   status = signal("Todos los estados")
-  bookTitle(id: number) {
+  bookTitle(id: string) {
     return this.store.db().books.find((b) => b.id === id)?.title || ""
   }
   rows = computed(() =>
     [...this.loanService.loans()]
-      .sort((a, b) => b.id - a.id)
+      .sort((a, b) => b.date.localeCompare(a.date))
       .filter(
         (l) =>
           matches(`${this.auth.userName(l.userId)} ${this.bookTitle(l.bookId)}`, this.search()) &&
@@ -45,7 +45,7 @@ export class LoansAdminComponent {
       confirmLabel: "Registrar devolución",
     })
     if (!ok) return
-    this.loanService.returnLoan(loan.id)
+    if (!(await this.loanService.returnLoan(loan.id)).ok) return
     this.ui.notify("Devolución registrada")
   }
 }

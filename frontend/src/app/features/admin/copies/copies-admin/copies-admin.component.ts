@@ -21,13 +21,13 @@ export class CopiesAdminComponent {
   ui = inject(UiService)
   catalog = inject(CatalogService)
   store = inject(DatabaseStore)
-  conditions = ["Bueno", "Regular", "Dañado"]
+  get conditions() { return this.store.db().conditions.map(c => c.name) }
   editing = signal<Partial<Copy> | null>(null)
   code = signal("")
   location = signal("")
-  condition = signal("Bueno")
+  condition = signal("BUENO")
   book = computed(() => {
-    const from = Number(this.ui.query().get("libro"))
+    const from = this.ui.query().get("libro")
     const books = this.store.db().books
     return books.find((b) => b.id === from) || books[0] || null
   })
@@ -39,11 +39,11 @@ export class CopiesAdminComponent {
   open(e: Partial<Copy>) {
     this.code.set(e.code ?? "")
     this.location.set(e.location ?? "")
-    this.condition.set(e.condition ?? "Bueno")
+    this.condition.set(e.condition ?? this.conditions[0] ?? "")
     this.editing.set(e)
   }
 
-  async remove(copy: { status: string; code: string; bookId: number; number: number }) {
+  async remove(copy: { status: string; code: string; bookId: string; number: number }) {
     if (copy.status === "Prestado") return this.ui.notify("No puedes eliminar un ejemplar que está prestado", "error")
     const ok = await this.ui.ask({
       title: "Eliminar ejemplar",
@@ -52,19 +52,19 @@ export class CopiesAdminComponent {
       tone: "danger",
     })
     if (!ok) return
-    this.catalog.removeCopy(copy.bookId, copy.number)
+    if (!(await this.catalog.removeCopy(copy.bookId, copy.number)).ok) return
     this.ui.notify("Ejemplar eliminado")
   }
-  save() {
+  async save() {
     const e = this.editing()!
     if (!this.code().trim() || !this.location().trim()) return this.ui.notify("Completa código y ubicación", "error")
-    this.catalog.saveCopy({
+    if (!(await this.catalog.saveCopy({
       bookId: e.bookId!,
       number: e.number,
       code: this.code().trim(),
       location: this.location().trim(),
       condition: this.condition() as Copy["condition"],
-    })
+    })).ok) return
     this.ui.notify(e.number ? "Ejemplar actualizado" : "Ejemplar registrado")
     this.editing.set(null)
   }

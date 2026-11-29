@@ -15,6 +15,7 @@ const adminNavigation: { group: string; items: NavItem[] }[] = [
       ["book", "Libros", "/admin/libros", null],
       ["copy", "Ejemplares", "/admin/ejemplares", null],
       ["user", "Autores", "/admin/autores", null],
+      ["settings", "Catálogos auxiliares", "/admin/catalogos", null],
       ["settings", "Géneros", "/admin/generos", null],
     ],
   },
@@ -68,7 +69,7 @@ export class AdminLayoutComponent {
       confirmLabel: "Cerrar sesión",
     })
     if (!ok) return
-    this.auth.logout()
+    if (!(await this.auth.logout()).ok) return
     this.ui.navigate("/")
     this.ui.notify("Sesión administrativa cerrada")
   }

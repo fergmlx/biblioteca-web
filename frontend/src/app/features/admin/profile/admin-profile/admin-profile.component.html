@@ -8,7 +8,7 @@
   <section class="card user-hero">
     <div class="avatar">{{ initials(mine.name, mine.last) }}</div>
     <div class="info">
-      <h2>{{ mine.name }} {{ mine.last }}</h2>
+      <h2>{{ mine.name }} {{ mine.last }} {{ mine.maternal }}</h2>
       <app-status text="Administrador" />
       <div class="meta">
         <span>{{ mine.email }}</span
@@ -16,7 +16,7 @@
       </div>
     </div>
     <div class="actions">
-      <button appBtn variant="secondary" icon="edit" (click)="editing.set(!editing())">
+      <button appBtn variant="secondary" icon="edit" (click)="toggleEdit()">
         {{ editing() ? "Cancelar" : "Editar datos" }}
       </button>
       <button appBtn variant="secondary" icon="logout" (click)="logout()">Cerrar sesión</button>
@@ -25,7 +25,8 @@
   <section class="card admin-profile-form">
     <div class="form-grid">
       <app-field label="Nombre(s)" [(value)]="name" [disabled]="!editing()" />
-      <app-field label="Apellidos" [(value)]="last" [disabled]="!editing()" />
+      <app-field label="Apellido paterno" [(value)]="last" [disabled]="!editing()" />
+      <app-field label="Apellido materno" [(value)]="maternal" [disabled]="!editing()" />
       <app-field label="Correo electrónico" [value]="mine.email" [disabled]="true" />
       <app-field label="Teléfono" [(value)]="phone" [disabled]="!editing()" />
     </div>

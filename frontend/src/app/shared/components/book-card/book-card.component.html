@@ -1,6 +1,6 @@
 <article class="book-card">
   <div class="book-card-cover">
-    <app-book-cover [title]="book().title" [color]="book().color" />
+    <app-book-cover [image]="book().image" [title]="book().title" [color]="book().color" />
     <button
       type="button"
       [class]="favorite() ? 'fav-toggle on' : 'fav-toggle'"
@@ -11,7 +11,7 @@
     </button>
   </div>
   <div class="book-card-body">
-    <app-status [text]="book().available ? 'Disponible' : 'En préstamo'" />
+    <app-status [text]="book().available ? 'Disponible' : 'Sin ejemplares disponibles'" />
     <h3>{{ book().title }}</h3>
     <p>{{ book().author }}</p>
     <div class="book-tags">

@@ -36,6 +36,8 @@ export class PublicHeaderComponent {
   }
   isActive(path: string) {
     const p = this.ui.path()
-    return path === "/" ? p === "/" : p.startsWith(path)
+    if (path === "/catalogo" && /^\/(libros|autores)\//.test(p)) return true
+    if (path === "/circulos" && p === "/mis-circulos") return true
+    return p === path || (path !== "/" && p.startsWith(path + "/"))
   }
 }

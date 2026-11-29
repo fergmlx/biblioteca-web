@@ -1,4 +1,4 @@
-import { Component, input } from "@angular/core"
+import { Component, input, signal } from "@angular/core"
 
 @Component({
   selector: "app-book-cover",
@@ -6,6 +6,8 @@ import { Component, input } from "@angular/core"
   templateUrl: "./book-cover.component.html",
 })
 export class BookCoverComponent {
+  failed = signal<string | undefined>(undefined)
+  image = input<string>()
   title = input.required<string>()
   color = input.required<string>()
   size = input<"small" | "medium" | "large">("medium")

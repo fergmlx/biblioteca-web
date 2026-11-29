@@ -127,6 +127,11 @@ textarea {
 .public-nav button:hover {
   color: var(--blue);
 }
+.public-nav button.active {
+  color: var(--blue);
+  font-weight: 800;
+  box-shadow: inset 0 -3px var(--blue-bright);
+}
 .header-actions {
   display: flex;
   gap: 8px;
@@ -1304,3 +1309,8 @@ tbody tr:hover {
   display: flex;
   gap: 22px;
 }
+
+.api-feedback { padding: .45rem 1rem; color: #234932; background: #ecf5ed; font-size: .85rem; }
+.api-feedback.api-error { color: #7b2828; background: #ffeded; }
+.api-unavailable { max-width: 38rem; margin: 3rem auto; padding: 2rem; }
+.api-unavailable a { margin-inline: 1rem; }

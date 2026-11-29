@@ -25,6 +25,7 @@ export class ProfileComponent {
   fmt = fmt
   editing = signal(false)
   name = signal(this.auth.user()?.name ?? "")
+  maternal = signal(this.auth.user()?.maternal ?? "")
   last = signal(this.auth.user()?.last ?? "")
   phone = signal(this.auth.user()?.phone ?? "")
   links: [IconName, string, string][] = [
@@ -48,6 +49,13 @@ export class ProfileComponent {
       .filter((x) => x.book),
   )
   toggleEdit() {
+    const account = this.auth.user()
+    if (account) {
+      this.name.set(account.name)
+      this.last.set(account.last)
+      this.maternal.set(account.maternal)
+      this.phone.set(account.phone)
+    }
     this.editing.update((v) => !v)
   }
   async logout() {
@@ -58,15 +66,15 @@ export class ProfileComponent {
         confirmLabel: "Cerrar sesión",
       })
     ) {
-      this.auth.logout()
+      if (!(await this.auth.logout()).ok) return
       this.ui.notify("Sesión cerrada correctamente")
       this.ui.navigate("/")
     }
   }
-  save() {
+  async save() {
     if (!this.name().trim() || !this.last().trim())
       return this.ui.notify("Nombre y apellidos son obligatorios", "error")
-    this.auth.updateProfile({ name: this.name(), last: this.last(), phone: this.phone() })
+    if (!(await this.auth.updateProfile({ name: this.name(), last: this.last(), maternal: this.maternal(), phone: this.phone() })).ok) return
     this.editing.set(false)
     this.ui.notify("Tus datos fueron actualizados")
   }

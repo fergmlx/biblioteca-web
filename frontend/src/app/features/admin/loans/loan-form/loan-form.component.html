@@ -27,7 +27,7 @@
             <span>Ejemplar</span>
             <div class="banner warn" style="margin: 0">
               <span>Sin ejemplares libres.</span>
-              <button
+              <button type="button"
                 appBtn
                 class="small"
                 variant="secondary"
@@ -45,7 +45,7 @@
       <h3>Resumen</h3>
       @if (selectedBook(); as b) {
         <div class="selected-book" style="padding: 0; border: 0; box-shadow: none">
-          <app-book-cover [title]="b.title" [color]="b.color" size="small" />
+          <app-book-cover [image]="b.image" [title]="b.title" [color]="b.color" size="small" />
           <div>
             <strong>{{ b.title }}</strong
             ><span>{{ b.author }}</span>
@@ -70,7 +70,7 @@
     </section>
   </div>
   <div class="form-footer">
-    <button appBtn variant="secondary" (click)="ui.navigate('/admin/prestamos')">Cancelar</button>
+    <button type="button" appBtn variant="secondary" (click)="ui.navigate('/admin/prestamos')">Cancelar</button>
     <button appBtn type="submit" class="admin-button" [disabled]="!copy() || !userId()">Registrar préstamo</button>
   </div>
 </form>

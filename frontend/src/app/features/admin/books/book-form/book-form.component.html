@@ -59,15 +59,10 @@
             <p>Imagen y color en el catálogo.</p>
           </div>
         </div>
-        <label class="upload-box" style="height: 110px">
-          <app-icon name="plus" [size]="25" />
-          <strong>{{ coverUrl() ? "Cambiar imagen" : "Subir imagen" }}</strong>
-          <small>PNG o JPG, máximo 5 MB</small>
-          <input type="file" accept="image/*" (change)="pickFile($event)" />
-        </label>
+        <app-field label="Imagen (URL HTTPS o ruta images/, opcional)" [(value)]="coverUrl" />
         <div class="cover-preview">
-          @if (coverUrl()) {
-            <img [src]="coverUrl()" alt="Vista previa de portada" />
+          @if (coverUrl() && coverUrl() !== failedImage()) {
+            <img (error)="failedImage.set(coverUrl())" [src]="coverUrl()" alt="Vista previa de portada" />
           } @else {
             <app-book-cover [title]="f().title || 'Título del libro'" [color]="f().color" size="medium" />
           }
@@ -111,10 +106,10 @@
           </div>
         }
         <div class="row-buttons">
-          <button appBtn variant="secondary" icon="plus" (click)="authorIds.set(authorIds().concat(''))">
+          <button type="button" appBtn variant="secondary" icon="plus" (click)="authorIds.set(authorIds().concat(''))">
             Agregar autor
           </button>
-          <button appBtn variant="ghost" (click)="ui.navigate('/admin/autores/nuevo')">Crear autor nuevo</button>
+          <button type="button" appBtn variant="ghost" (click)="ui.navigate('/admin/autores/nuevo')">Crear autor nuevo</button>
         </div>
       </section>
       <section class="card form-section">
@@ -141,15 +136,15 @@
           </div>
         }
         <div class="row-buttons">
-          <button appBtn variant="secondary" icon="plus" (click)="genres.set(genres().concat(''))">
+          <button type="button" appBtn variant="secondary" icon="plus" (click)="genres.set(genres().concat(''))">
             Agregar género
           </button>
-          <button appBtn variant="ghost" (click)="ui.navigate('/admin/generos')">Administrar géneros</button>
+          <button type="button" appBtn variant="ghost" (click)="ui.navigate('/admin/generos')">Administrar géneros</button>
         </div>
       </section>
     </div>
     <div class="form-footer">
-      <button appBtn variant="secondary" (click)="ui.navigate('/admin/libros')">Cancelar</button>
+      <button type="button" appBtn variant="secondary" (click)="ui.navigate('/admin/libros')">Cancelar</button>
       <button appBtn type="submit" class="admin-button">{{ book() ? "Guardar cambios" : "Crear libro" }}</button>
     </div>
   </form>

@@ -1,8 +1,9 @@
 export type Review = {
-  id: number
-  userId: number
-  bookId: number
+  id: string
+  userId: string
+  bookId: string
   rating: number
+  reviewer: string
   comment: string
   date: string
 }

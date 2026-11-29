@@ -17,13 +17,13 @@ export class CirclesAdminComponent {
   circleService = inject(CircleService)
   store = inject(DatabaseStore)
   fmt = fmt
-  bookOf(id: number | null) {
+  bookOf(id: string | null) {
     return this.store.db().books.find((b) => b.id === id)
   }
   pct(enrolled: number, capacity: number) {
     return Math.min(100, Math.round((enrolled / Math.max(capacity, 1)) * 100))
   }
-  async toggle(id: number, active: boolean, name: string) {
+  async toggle(id: string, active: boolean, name: string) {
     const ok = await this.ui.ask({
       title: active ? "Desactivar círculo" : "Activar círculo",
       message: active
@@ -33,7 +33,7 @@ export class CirclesAdminComponent {
       tone: active ? "danger" : "default",
     })
     if (!ok) return
-    this.circleService.toggleCircle(id)
+    if (!(await this.circleService.toggleCircle(id)).ok) return
     this.ui.notify(active ? "Círculo desactivado" : "Círculo activado")
   }
 }

@@ -22,7 +22,7 @@ export class CircleDetailAdminComponent {
   store = inject(DatabaseStore)
   fmt = fmt
   id = input<string>()
-  circle = computed(() => this.circleService.circles().find((c) => c.id === Number(this.id())))
+  circle = computed(() => this.circleService.circles().find((c) => c.id === this.id()))
   book = computed(() => this.store.db().books.find((b) => b.id === this.circle()?.bookId))
   members = computed(() => this.store.db().enrollments.filter((e) => e.circleId === this.circle()?.id))
   pct = computed(() => {

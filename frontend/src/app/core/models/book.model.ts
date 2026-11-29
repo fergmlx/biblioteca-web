@@ -1,7 +1,7 @@
 export type Book = {
-  id: number
+  id: string
   title: string
-  authorIds: number[]
+  authorIds: string[]
   genres: string[]
   language: string
   year: number
@@ -9,13 +9,16 @@ export type Book = {
   publisher: string
   color: string
   description: string
+  image: string
   active: boolean
 }
 
 export type Copy = {
-  bookId: number
+  bookId: string
   number: number
   code: string
   location: string
-  condition: "Bueno" | "Regular" | "Dañado"
+  condition: string
+  lendable: boolean
+  lent: boolean
 }

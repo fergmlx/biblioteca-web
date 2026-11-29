@@ -3,14 +3,14 @@
     <button type="button" class="back-link" (click)="ui.navigate('/catalogo')">← Volver al catálogo</button>
     <div class="detail-grid">
       <section class="card detail-cover">
-        <app-book-cover [title]="book.title" [color]="book.color" size="large" />
+        <app-book-cover [image]="book.image" [title]="book.title" [color]="book.color" size="large" />
         <span class="copy-note"
           ><app-icon name="copy" [size]="16" /> {{ book.copiesTotal }} ejemplares ·
           {{ book.available ? book.copiesFree + " disponibles" : "Sin disponibilidad" }}</span
         >
       </section>
       <div class="detail-content">
-        <app-status [text]="book.available ? 'Disponible' : 'En préstamo'" />
+        <app-status [text]="book.available ? 'Disponible' : 'Sin ejemplares disponibles'" />
         <h1>{{ book.title }}</h1>
         <p class="detail-author">{{ book.author }}</p>
         @if (book.reviewCount > 0) {
@@ -126,9 +126,9 @@
             </div>
             @for (review of reviews(); track review.id) {
               <article class="review-item">
-                <span class="avatar-sm">{{ short(auth.userName(review.userId)) }}</span>
+                <span class="avatar-sm">{{ short(review.reviewer) }}</span>
                 <div>
-                  <strong>{{ auth.userName(review.userId) }}</strong>
+                  <strong>{{ review.reviewer }}</strong>
                   <small>{{ fmt(review.date) }}</small>
                   <app-stars [value]="review.rating" [size]="15" />
                   @if (review.comment) {
@@ -147,7 +147,7 @@
     @if (askLoan()) {
       <app-modal title="Solicitar préstamo" (closed)="askLoan.set(false)">
         <div class="modal-book">
-          <app-book-cover [title]="book.title" [color]="book.color" size="small" />
+          <app-book-cover [image]="book.image" [title]="book.title" [color]="book.color" size="small" />
           <div>
             <strong>{{ book.title }}</strong
             ><small>{{ book.author }}</small>

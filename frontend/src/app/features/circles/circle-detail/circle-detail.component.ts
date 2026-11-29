@@ -21,7 +21,7 @@ export class CircleDetailComponent {
   store = inject(DatabaseStore)
   id = input<string>()
   confirming = signal(false)
-  circle = computed(() => this.circleService.circles().find((c) => c.id === Number(this.id())))
+  circle = computed(() => this.circleService.circles().find((c) => c.id === this.id()))
   book = computed(() => this.catalog.books().find((b) => b.id === this.circle()?.bookId))
   enrollment = computed(() => {
     const u = this.auth.user()
@@ -52,8 +52,8 @@ export class CircleDetailComponent {
   start() {
     if (this.auth.gate(this.ui.path())) this.confirming.set(true)
   }
-  register() {
-    const result = this.circleService.enroll(this.circle()!.id)
+  async register() {
+    const result = await this.circleService.enroll(this.circle()!.id)
     this.confirming.set(false)
     if (!result.ok) return this.ui.notify(result.message || "No se pudo inscribir", "error")
     this.ui.notify("Inscripción enviada. La biblioteca confirmará tu lugar")
@@ -69,7 +69,7 @@ export class CircleDetailComponent {
         tone: "danger",
       })
     ) {
-      this.circleService.setEnrollment(e.id, "Cancelada")
+      if (!(await this.circleService.setEnrollment(e.id, "Cancelada")).ok) return
       this.ui.notify("Inscripción cancelada")
     }
   }

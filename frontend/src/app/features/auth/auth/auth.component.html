@@ -31,8 +31,7 @@
             [error]="errors()['last']"
           />
           <app-field
-            label="Apellido materno"
-            [required]="true"
+            label="Apellido materno (opcional)"
             [value]="v('maternal')"
             (valueChange)="set('maternal', $event)"
             [error]="errors()['maternal']"
@@ -85,7 +84,6 @@
       }
       @if (isLogin()) {
         <div class="form-options">
-          <label><input type="checkbox" /> Recordar sesión</label>
           <button type="button" (click)="ui.navigate('/recuperar')">¿Olvidaste tu contraseña?</button>
         </div>
       }

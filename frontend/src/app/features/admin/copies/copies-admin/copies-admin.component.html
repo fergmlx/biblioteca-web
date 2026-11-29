@@ -6,7 +6,7 @@
     (act)="open({ bookId: book.id, code: '', location: '', condition: 'Bueno' })"
   />
   <section class="card selected-book">
-    <app-book-cover [title]="book.title" [color]="book.color" size="small" />
+    <app-book-cover [image]="book.image" [title]="book.title" [color]="book.color" size="small" />
     <div>
       <small>Ejemplares de</small><strong>{{ book.title }}</strong>
       <span>ISBN {{ book.isbn }} · {{ view()?.copiesFree ?? 0 }} libres de {{ view()?.copiesTotal ?? 0 }}</span>

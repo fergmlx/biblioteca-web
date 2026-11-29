@@ -23,7 +23,7 @@
           </div>
           @if (book(); as book) {
             <button type="button" class="circle-book-link" (click)="ui.navigate('/libros/' + book.id)">
-              <app-book-cover [title]="book.title" [color]="book.color" size="small" />
+              <app-book-cover [image]="book.image" [title]="book.title" [color]="book.color" size="small" />
               <span
                 ><small>Lectura del círculo</small><strong>{{ book.title }}</strong
                 ><em>{{ book.author }}</em></span

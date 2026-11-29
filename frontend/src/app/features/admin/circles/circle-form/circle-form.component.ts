@@ -21,7 +21,7 @@ export class CircleFormComponent implements OnInit {
   store = inject(DatabaseStore)
   id = input<string>()
   weekdays = weekdays
-  circle = computed(() => this.store.db().circles.find((c) => c.id === Number(this.id())) ?? null)
+  circle = computed(() => this.store.db().circles.find((c) => c.id === this.id()) ?? null)
   missing = computed(() => !!this.id() && !this.circle())
   f = signal({
     name: "",
@@ -56,7 +56,7 @@ export class CircleFormComponent implements OnInit {
   set(key: string, value: string) {
     this.f.update((c) => ({ ...c, [key]: value }))
   }
-  submit(event: Event) {
+  async submit(event: Event) {
     event.preventDefault()
     const f = this.f(),
       circle = this.circle()
@@ -64,7 +64,7 @@ export class CircleFormComponent implements OnInit {
     if (!f.bookId && !f.topic.trim()) return this.ui.notify("Indica un tema o selecciona un libro asociado", "error")
     if (Number(f.capacity) < 1) return this.ui.notify("El cupo debe ser al menos 1", "error")
     const book = this.store.db().books.find((b) => String(b.id) === f.bookId)
-    this.circleService.saveCircle({
+    if (!(await this.circleService.saveCircle({
       id: circle?.id,
       name: f.name.trim(),
       description: f.description.trim(),
@@ -77,7 +77,7 @@ export class CircleFormComponent implements OnInit {
       start: f.start,
       end: f.end,
       active: circle?.active ?? true,
-    })
+    })).ok) return
     this.ui.notify(circle ? "Círculo actualizado" : "Círculo creado correctamente")
     this.ui.navigate("/admin/circulos")
   }

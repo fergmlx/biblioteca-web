@@ -1,0 +1,53 @@
+<h1>Catálogos auxiliares</h1>
+<section class="card form-section">
+  <label class="field">Catálogo
+    <select [ngModel]="selected()" (ngModelChange)="select($event)">
+      @for (c of catalogs; track c.key) { <option [ngValue]="$index">{{ c.label }}</option> }
+    </select>
+  </label>
+  @if (catalog().path) { <button appBtn (click)="edit()">Nuevo registro</button> }
+  <ul class="reference-list">
+    @for (row of rows(); track row.id) {
+      <li>{{ row.name }} {{ row.code }}
+        @if (row.lendable !== undefined) { · {{ row.lendable ? "Permite préstamo" : "Fuera de circulación" }} }
+        @if (catalog().path && !(catalog().key === "participations" && row.name === "AUTOR")) {
+          <button class="link-btn" (click)="edit(row)">Editar</button>
+          <button class="link-btn" (click)="remove(row)">Eliminar</button>
+        }
+      </li>
+    }
+  </ul>
+  @if (form(); as row) {
+    <form (ngSubmit)="save()" class="form-grid">
+      <label class="field">Nombre <input name="nombre" required [(ngModel)]="row.name" /></label>
+      @if (catalog().key === "countries") {
+        <label class="field">Código ISO de dos letras <input required name="codigo" maxlength="2" [(ngModel)]="row.code" /></label>
+      }
+      @if (catalog().key === "conditions") {
+        <label><input type="checkbox" name="prestamo" [(ngModel)]="row.lendable" /> Permite préstamo</label>
+      }
+      <div><button appBtn type="submit" [disabled]="store.busy() || !row.name.trim()">Guardar</button>
+        <button appBtn variant="secondary" type="button" (click)="form.set(null)">Cancelar</button></div>
+    </form>
+  }
+</section>
+<section class="card form-section">
+  <h2>Créditos de los libros</h2>
+  <p>Los autores principales se eligen en la ficha del libro. Aquí puedes registrar traducciones, ilustraciones y otras participaciones.</p>
+  <form (ngSubmit)="addCredit()" class="form-grid">
+    <label class="field">Libro <select name="libro" [(ngModel)]="bookId"><option value="">Seleccionar</option>
+      @for (b of store.db().books; track b.id) { <option [value]="b.id">{{ b.title }}</option> }</select></label>
+    <label class="field">Persona <select name="autor" [(ngModel)]="authorId"><option value="">Seleccionar</option>
+      @for (a of store.db().authors; track a.id) { <option [value]="a.id">{{ a.name }} {{ a.last }} {{ a.maternal }}</option> }</select></label>
+    <label class="field">Participación <select name="tipo" [(ngModel)]="typeId"><option value="">Seleccionar</option>
+      @for (t of store.db().participations; track t.id) {
+        @if (t.name !== "AUTOR") { <option [value]="t.id">{{ t.name }}</option> }
+      }</select></label>
+    <button appBtn type="submit" [disabled]="store.busy() || !bookId || !authorId || !typeId">Agregar crédito</button>
+  </form>
+  <ul class="reference-list">@for (c of credits(); track c.bookId + c.authorId + c.typeId) {
+    <li>{{ c.book }} · {{ c.author }} · {{ c.type }}
+      @if (c.type !== "AUTOR") { <button class="link-btn" (click)="removeCredit(c)">Quitar</button> }
+    </li>
+  }</ul>
+</section>

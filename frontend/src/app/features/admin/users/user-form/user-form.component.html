@@ -11,8 +11,7 @@
     <section class="card form-section">
       <div class="form-grid">
         <app-field
-          label="Número de socio"
-          [required]="true"
+          label="Número de socio (automático si está vacío)"
           [value]="f().member"
           (valueChange)="set('member', $event)"
         />
@@ -24,7 +23,8 @@
           (valueChange)="set('email', $event)"
         />
         <app-field label="Nombres" [required]="true" [value]="f().name" (valueChange)="set('name', $event)" />
-        <app-field label="Apellidos" [required]="true" [value]="f().last" (valueChange)="set('last', $event)" />
+        <app-field label="Apellido paterno" [required]="true" [value]="f().last" (valueChange)="set('last', $event)" />
+        <app-field label="Apellido materno" [value]="f().maternal" (valueChange)="set('maternal', $event)" />
         <app-field label="Teléfono" [value]="f().phone" (valueChange)="set('phone', $event)" />
         <app-field
           [label]="account() ? 'Nueva contraseña (opcional)' : 'Contraseña'"
@@ -48,7 +48,7 @@
       </div>
     </section>
     <div class="form-footer">
-      <button
+      <button type="button"
         appBtn
         variant="secondary"
         (click)="ui.navigate(account() ? '/admin/usuarios/' + account()!.id : '/admin/usuarios')"

@@ -22,10 +22,10 @@ export class ReportsComponent {
   circleService = inject(CircleService)
   store = inject(DatabaseStore)
   fmt = fmt
-  bookTitle(id: number) {
+  bookTitle(id: string) {
     return this.store.db().books.find((b) => b.id === id)?.title || "Libro eliminado"
   }
-  loanRows = computed(() => [...this.loanService.loans()].sort((a, b) => b.id - a.id))
+  loanRows = computed(() => [...this.loanService.loans()].sort((a, b) => b.date.localeCompare(a.date)))
   ranking = computed(() =>
     this.catalog
       .books()

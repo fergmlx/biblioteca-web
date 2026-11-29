@@ -54,18 +54,11 @@
             <p>Fotografía del autor.</p>
           </div>
         </div>
-        <label class="upload-box">
-          @if (image()) {
-            <img [src]="image()" alt="Vista previa" style="max-height: 140px; border-radius: 8px" />
-          } @else {
-            <app-icon name="plus" [size]="25" /><strong>Subir imagen</strong><small>PNG o JPG, máximo 5 MB</small>
-          }
-          <input type="file" accept="image/*" (change)="pickFile($event)" />
-        </label>
+        <app-field label="Imagen (URL HTTPS o ruta images/, opcional)" [(value)]="image" />
       </section>
     </div>
     <div class="form-footer">
-      <button appBtn variant="secondary" (click)="ui.navigate('/admin/autores')">Cancelar</button>
+      <button type="button" appBtn variant="secondary" (click)="ui.navigate('/admin/autores')">Cancelar</button>
       <button appBtn type="submit" class="admin-button">{{ author() ? "Guardar cambios" : "Crear autor" }}</button>
     </div>
   </form>

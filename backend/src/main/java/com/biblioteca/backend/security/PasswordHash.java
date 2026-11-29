@@ -19,14 +19,30 @@ public final class PasswordHash {
         }
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);
+        Base64.Encoder encoder = Base64.getEncoder();
+        return "pbkdf2-sha256$" + ITERATIONS + "$" + encoder.encodeToString(salt)
+            + "$" + encoder.encodeToString(derive(password,salt));
+    }
+
+    public static boolean matches(String password, String encoded) {
+        if (password == null || password.length() > 256 || encoded == null) return false;
+        String[] fields = encoded.split("\\$", -1);
+        if (fields.length != 4 || !fields[0].equals("pbkdf2-sha256") || !fields[1].equals(String.valueOf(ITERATIONS))) return false;
+        try {
+            byte[] expected = Base64.getDecoder().decode(fields[3]);
+            byte[] actual = derive(password, Base64.getDecoder().decode(fields[2]));
+            return java.security.MessageDigest.isEqual(expected, actual);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private static byte[] derive(String password, byte[] salt) {
         char[] chars = password.toCharArray();
         PBEKeySpec spec = new PBEKeySpec(chars, salt, ITERATIONS, 256);
         try {
-            byte[] digest = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
                 .generateSecret(spec).getEncoded();
-            Base64.Encoder encoder = Base64.getEncoder();
-            return "pbkdf2-sha256$" + ITERATIONS + "$" + encoder.encodeToString(salt)
-                + "$" + encoder.encodeToString(digest);
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("PBKDF2 no está disponible.", e);
         } finally {

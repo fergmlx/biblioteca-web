@@ -11,6 +11,7 @@
       <button type="button" (click)="closed.emit()" aria-label="Cerrar"><app-icon name="x" [size]="18" /></button>
     </div>
     <div class="modal-body"><ng-content /></div>
+    @if (error()) { <p class="api-feedback api-error" role="alert">{{ error() }}</p> }
     <div class="modal-foot"><ng-content select="[modalFooter]" /></div>
   </div>
 </div>

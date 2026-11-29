@@ -23,12 +23,12 @@ export class RequestsComponent {
     this.store
       .db()
       .requests.filter((r) => r.userId === this.auth.user()?.id)
-      .sort((a, b) => b.id - a.id),
+      .sort((a, b) => b.date.localeCompare(a.date)),
   )
-  bookOf(id: number) {
+  bookOf(id: string) {
     return this.catalog.books().find((b) => b.id === id)!
   }
-  async cancel(id: number, title: string) {
+  async cancel(id: string, title: string) {
     if (
       await this.ui.ask({
         title: "Cancelar solicitud",
@@ -37,7 +37,7 @@ export class RequestsComponent {
         tone: "danger",
       })
     ) {
-      this.loanService.cancelRequest(id)
+      if (!(await this.loanService.cancelRequest(id)).ok) return
       this.ui.notify("Solicitud cancelada")
     }
   }
