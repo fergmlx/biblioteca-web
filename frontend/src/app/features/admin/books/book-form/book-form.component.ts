@@ -13,10 +13,6 @@ import { languages } from "@core/constants"
 
 const coverColors = ["#3F6450", "#B08A3E", "#6B4A32", "#2F4A3A", "#5C5648", "#4F6B3A", "#1F3329"]
 
-/* ------------------------------------------------------------- Ejemplares */
-
-/* ---------------------------------------------------------------- Autores */
-
 @Component({
   selector: "app-book-form",
   imports: [ButtonComponent, BookCoverComponent, FieldComponent, IconComponent, PageHeaderComponent, SelectComponent, TextAreaComponent, AdminNotFoundComponent, CrumbsComponent],
@@ -29,7 +25,7 @@ export class BookFormComponent implements OnInit {
   id = input<string>()
   languages = languages
   colors = coverColors
-  book = computed(() => this.store.db().books.find((b) => b.id === this.id()) ?? null)
+  book = computed(() => this.store.db().books.find((b) => String(b.id) === this.id()) ?? null)
   missing = computed(() => !!this.id() && !this.book())
   f = signal({
     isbn: "",
@@ -42,8 +38,9 @@ export class BookFormComponent implements OnInit {
   })
   authorIds = signal<string[]>([""])
   genres = signal<string[]>([""])
-  failedImage = signal("")
   coverUrl = signal("")
+  failedImage = signal("")
+  dragOver = signal(false)
   authorOptions = computed(() => [
     { value: "", label: "Seleccionar autor" },
     ...this.store
@@ -70,7 +67,6 @@ export class BookFormComponent implements OnInit {
       description: b.description,
       color: b.color,
     })
-    this.coverUrl.set(b.image)
     this.authorIds.set(b.authorIds.length ? b.authorIds.map(String) : [""])
     this.genres.set(b.genres.length ? b.genres : [""])
   }
@@ -83,7 +79,37 @@ export class BookFormComponent implements OnInit {
   remove(list: { set(v: string[]): void; (): string[] }, index: number) {
     list.set(list().filter((_, i) => i !== index))
   }
-  async submit(event: Event) {
+  onDragOver(event: DragEvent) {
+    event.preventDefault()
+    event.stopPropagation()
+    this.dragOver.set(true)
+  }
+  onDragLeave(event: DragEvent) {
+    event.preventDefault()
+    event.stopPropagation()
+    this.dragOver.set(false)
+  }
+  onDrop(event: DragEvent) {
+    event.preventDefault()
+    event.stopPropagation()
+    this.dragOver.set(false)
+    const file = event.dataTransfer?.files?.[0]
+    if (file && file.type.startsWith("image/")) this.loadFile(file)
+    else this.ui.notify("Solo se permiten imágenes (PNG o JPG)", "error")
+  }
+  pickFile(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0]
+    if (file) this.loadFile(file)
+  }
+  loadFile(file: File) {
+    if (file.size > 5 * 1024 * 1024) {
+      this.ui.notify("La imagen no debe superar 5 MB", "error")
+      return
+    }
+    this.failedImage.set("")
+    this.coverUrl.set(URL.createObjectURL(file))
+  }
+  submit(event: Event) {
     event.preventDefault()
     const f = this.f(),
       book = this.book()
@@ -92,9 +118,8 @@ export class BookFormComponent implements OnInit {
     if (!f.isbn.trim() || !f.title.trim() || !f.publisher.trim() || !f.year || !f.description.trim())
       return this.ui.notify("Completa los campos obligatorios", "error")
     if (!chosenAuthors.length) return this.ui.notify("Selecciona al menos un autor", "error")
-    if (!(await this.catalog.saveBook({
+    this.catalog.saveBook({
       id: book?.id,
-      image: this.coverUrl().trim(),
       isbn: f.isbn.trim(),
       title: f.title.trim(),
       publisher: f.publisher.trim(),
@@ -105,7 +130,7 @@ export class BookFormComponent implements OnInit {
       authorIds: chosenAuthors,
       genres: chosenGenres,
       active: book?.active ?? true,
-    })).ok) return
+    })
     this.ui.notify(book ? "Libro actualizado correctamente" : "Libro creado correctamente")
     this.ui.navigate("/admin/libros")
   }

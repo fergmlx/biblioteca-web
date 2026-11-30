@@ -1,4 +1,10 @@
-<div [class]="'book-cover cover-' + size()" [style.background]="color()">
-  @if (image() && image() !== failed()) { <img (error)="failed.set(image())" [src]="image()" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" /> }
-  <span class="sr-only">{{ title() }}</span>
+<div [class]="'book-cover cover-' + size()" [style.background]="imgFailed() ? color() : null">
+  @if (!imgFailed()) {
+    <img
+      [src]="imageUrl()"
+      [alt]="title()"
+      (error)="onError()"
+      style="width:100%;height:100%;object-fit:cover;display:block;"
+    />
+  }
 </div>

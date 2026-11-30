@@ -59,6 +59,23 @@
             <p>Imagen y color en el catálogo.</p>
           </div>
         </div>
+        <label
+          class="upload-box"
+          [class.drag-active]="dragOver()"
+          style="height: 110px"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+          <app-icon name="plus" [size]="25" />
+          @if (dragOver()) {
+            <strong>Suelta la imagen aquí</strong>
+          } @else {
+            <strong>{{ coverUrl() ? "Cambiar imagen" : "Subir imagen" }}</strong>
+            <small>Haz clic o arrastra un PNG/JPG, máximo 5 MB</small>
+          }
+          <input type="file" accept="image/*" (change)="pickFile($event)" />
+        </label>
         <app-field label="Imagen (URL HTTPS o ruta images/, opcional)" [(value)]="coverUrl" />
         <div class="cover-preview">
           @if (coverUrl() && coverUrl() !== failedImage()) {
